@@ -460,17 +460,21 @@
    * site's other pages carry the tags along (nothing is stored in the
    * browser), so a visit that lands on Home and installs from Write keeps them.
    */
+  /** The store's address for a link at `where` (a data-store value). */
+  function storeUrl(where) {
+    const url = new URL(window.EmojinizeConfig.STORE_URL);
+    if (arrivedWith.length) {
+      for (const [key, value] of arrivedWith) url.searchParams.set(key, value);
+    } else {
+      url.searchParams.set("utm_source", "emojinize.com");
+      url.searchParams.set("utm_medium", where || "site");
+    }
+    return url.href;
+  }
+
   function storeLinks() {
-    const { STORE_URL } = window.EmojinizeConfig;
     document.querySelectorAll("a[data-store]").forEach((a) => {
-      const url = new URL(STORE_URL);
-      if (arrivedWith.length) {
-        for (const [key, value] of arrivedWith) url.searchParams.set(key, value);
-      } else {
-        url.searchParams.set("utm_source", "emojinize.com");
-        url.searchParams.set("utm_medium", a.dataset.store || "site");
-      }
-      a.href = url.href;
+      a.href = storeUrl(a.dataset.store);
     });
     if (!arrivedWith.length) return;
     document.querySelectorAll('a[href^="/"]').forEach((a) => {
@@ -497,7 +501,7 @@
     if (word) word.classList.toggle("show");
   });
 
-  window.Emojinize = Object.freeze({ esc, annotate, land, render, installed, glue, fit, order, lander });
+  window.Emojinize = Object.freeze({ esc, annotate, land, render, installed, glue, fit, order, lander, storeUrl });
 
   // Lines break elsewhere at another width, and an emoji font can arrive late.
   // Only the width moves a line break: a phone's address bar showing or

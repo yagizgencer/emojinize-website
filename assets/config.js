@@ -11,11 +11,15 @@
  *                      construction, like the extension's: what it buys is a
  *                      budget of its own, and deleting the secret turns the
  *                      demo off without touching the extension. Empty keeps
- *                      the live demo off ("opens soon").
+ *                      the live demo off ("opens soon"). The writer also gets
+ *                      a pass from the gateway with Turnstile (write.js).
+ *   WEB_MAX_CHARS      one text's length on the Write tab: 10,000, as the
+ *                      extension's writer and the server take.
  *   FEEDBACK_ENDPOINT  the feedback Worker (emojinize-server feedback/).
  *                      Empty shows a link to the Tally form instead.
- *   TURNSTILE_SITE_KEY Cloudflare Turnstile on the feedback form, with
- *                      TURNSTILE_SECRET set on the Worker. Empty: off.
+ *   TURNSTILE_SITE_KEY Cloudflare Turnstile on the feedback form and the
+ *                      writer, with TURNSTILE_SECRET set on the feedback
+ *                      Worker and the gateway. Empty: off.
  *   STATS_ENDPOINT     the telemetry Worker's website route (stats.js). Empty:
  *                      nothing is counted.
  */
@@ -33,14 +37,16 @@
     WEB_TOKEN: local
       ? "01c361b8df85b8a9626ef0aaec9406c360148db85407fcc3f9d79e5cd733a742"
       : "f2ae4db165afdd628884b1bc59df30ff97d11318dd76fd5f6eef6d4265a055c1",
-    WEB_MAX_CHARS: 1000,
+    WEB_MAX_CHARS: 10000,
 
     // Feedback tab.
     FEEDBACK_ENDPOINT: local
       ? "https://emojinize-feedback.emojinize.workers.dev/v1/feedback"
       : "https://emojinize-feedback-prod.emojinize.workers.dev/v1/feedback",
-    // The widget knows emojinize.com only; the dev Worker asks for no token.
-    TURNSTILE_SITE_KEY: local ? "" : "0x4AAAAAAFx7TQXxHBHiRvrL",
+    // The widget knows emojinize.com only. Locally, Cloudflare's test key,
+    // which always passes: the dev gateway checks it with the test secret
+    // (the writer's pass), and the dev feedback Worker asks for no token.
+    TURNSTILE_SITE_KEY: local ? "1x00000000000000000000AA" : "0x4AAAAAAFx7TQXxHBHiRvrL",
     // For 0.9 installs, which still open it directly.
     TALLY_FORM: "https://tally.so/r/44gJXB",
 

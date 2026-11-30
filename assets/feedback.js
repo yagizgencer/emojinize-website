@@ -7,7 +7,7 @@
  * browsing history, no ID.
  *
  * Messages go to FEEDBACK_ENDPOINT (the feedback Worker) as JSON:
- *   { topic, message, website, source, version, env, turnstile }
+ *   { topic, message, source, version, env, turnstile }
  * topic and source use the telemetry Worker's FEEDBACK_VOCAB words
  * (emojinize-server telemetry/src/schema.js), so the counts on the usage
  * dashboard keep their meaning. Until the endpoint exists, the page links to
@@ -23,13 +23,13 @@
 
   const SOURCES = ["popup", "tour", "prompt", "uninstall", "site"];
   const VERSION = /^\d{1,5}(?:\.\d{1,5}){0,3}$/;
-  // One question per topic, as the message box's placeholder.
+  // One question per topic, as the message box's placeholder; before a
+  // topic is picked, and for Something else, the page's own.
   const ASK = {
     broken: "What went wrong, and on what kind of page?",
-    quality: "Which words got the wrong emoji, and what would have fit?",
     idea: "What would make Emojinize better for you?",
     experience: "How does it feel to use? What gets in the way?",
-    other: "Tell us more.",
+    other: "Please tell us more, any detail helps.",
   };
 
   const params = new URLSearchParams(location.search);
@@ -55,7 +55,6 @@
   }
 
   const message = $("msg");
-  const website = $("website");
   const status = $("fb-status");
   const send = $("send");
   const DRAFT = "emojinize:feedback:draft";
@@ -118,14 +117,10 @@
     event.preventDefault();
     const topic = form.elements.topic.value;
     const text = message.value.trim();
-    if (!topic) {
-      say("Pick what it is about first.", true);
-      form.querySelector('input[name="topic"]').focus();
-      return;
-    }
-    if (!text) {
-      say("Write a few words first.", true);
-      message.focus();
+    // One sentence for whatever is missing; focus goes to the first of it.
+    if (!topic || !text) {
+      say("Please first complete all the required fields.", true);
+      (topic ? message : form.querySelector('input[name="topic"]')).focus();
       return;
     }
     send.disabled = true;
@@ -142,7 +137,7 @@
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
-          topic, message: text, website: website.value.trim(), source, version, env, turnstile,
+          topic, message: text, source, version, env, turnstile,
           company: form.elements.company ? form.elements.company.value : "",
         }),
       });

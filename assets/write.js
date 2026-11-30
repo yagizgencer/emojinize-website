@@ -9,7 +9,11 @@
  *     <html data-emojinize-writer="host"> before this script runs, and this
  *     script then leaves the box alone. The element ids below are the seam.
  *   - Without it, this script calls the service itself (api.js), up to
- *     WEB_MAX_CHARS at a time, once config.js has a WEB_TOKEN.
+ *     WEB_MAX_CHARS (10,000, as the extension) at a time, once config.js
+ *     has a WEB_TOKEN. With TURNSTILE_SITE_KEY set, Cloudflare Turnstile
+ *     checks that a person is here (shown only if it needs a click), and the
+ *     gateway answers its token with a pass for half an hour, kept in this
+ *     page's memory only (getPass): without a pass, scripts get nothing.
  */
 (() => {
   "use strict";
@@ -43,14 +47,15 @@
   const SAY = {
     working: "Emojinizing…",
     nothing: "No emojinizable words here. Names, numbers, and function words are skipped by design.",
-    tooLong: `Up to ${fmt(MAX)} characters at a time here. Emojinize in Chrome takes longer texts.`,
+    tooLong: `Up to ${fmt(MAX)} characters at a time.`,
     soon: "Trying your own text here opens soon. Emojinize in Chrome does it on any page today.",
     copied: "Copied!",
     unreachable: "Can't reach Emojinize. Check your connection or try again in a minute.",
     rate_limited: "Too many requests. Wait a minute.",
     warming_up: "Emojinize is starting up. This can take a few minutes.",
     unavailable: "Emojinize is unavailable right now. Try again in a few minutes.",
-    too_long: `That text is too long to try here. Up to ${fmt(MAX)} characters at a time.`,
+    too_long: `That text is too long. Up to ${fmt(MAX)} characters at a time.`,
+    challenge: "Confirm you're a person in the check below, then press Emojinize again.",
     failed: "Something went wrong. Try again.",
   };
 
@@ -78,6 +83,55 @@
   };
 
   const length = () => Array.from(field.value).length;
+
+  // --- the pass: Cloudflare Turnstile once, then the gateway's (api.js session) --
+
+  const CHECK = config.TURNSTILE_SITE_KEY;
+  let widget = null;
+  let pass = null; // { session, until }: until in ms
+
+  // Loaded with the page, so the check has usually run by the first press.
+  if (live && CHECK) {
+    window.onEmojinizeWriterCheck = () => {
+      widget = window.turnstile.render("#check", {
+        sitekey: CHECK,
+        appearance: "interaction-only",
+        theme: "auto",
+      });
+    };
+    const script = document.createElement("script");
+    script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onEmojinizeWriterCheck&render=explicit";
+    script.async = true;
+    script.defer = true;
+    document.head.append(script);
+  }
+
+  /** Turnstile's token, waiting a few seconds for the check to finish. "" without one. */
+  async function checkToken() {
+    for (let waited = 0; waited < 8000; waited += 250) {
+      const token = widget !== null && window.turnstile ? window.turnstile.getResponse(widget) : "";
+      if (token) return token;
+      await new Promise((resolve) => setTimeout(resolve, 250));
+    }
+    return "";
+  }
+
+  /** A pass good for at least another minute, asked for again when `fresh`. "" when none is needed. */
+  async function getPass(signal, fresh = false) {
+    if (!CHECK) return "";
+    if (!fresh && pass && pass.until > Date.now() + 60_000) return pass.session;
+    pass = null;
+    const token = await checkToken();
+    if (!token) throw new Api.ApiError("challenge");
+    try {
+      const got = await Api.session(token, { base: config.API_BASE, token: config.WEB_TOKEN, signal });
+      pass = { session: got.session, until: Date.now() + got.expiresIn * 1000 };
+      return pass.session;
+    } finally {
+      // A token is good once: the next pass needs a new one.
+      if (widget !== null) window.turnstile?.reset(widget);
+    }
+  }
 
   function say(text, bad = false) {
     status.textContent = text || "";
@@ -196,9 +250,10 @@
     let outcome = "ok";
     let counted = { spans: 0, filled: 0 };
     try {
-      spans = await Api.emojinize(text, {
+      const ask = async (session) => Api.emojinize(text, {
         base: config.API_BASE,
         token: config.WEB_TOKEN,
+        session,
         signal: controller.signal,
         onSpans(found) {
           if (!found.length) return;
@@ -212,6 +267,15 @@
           fill(i, emoji);
         },
       });
+      const session = await getPass(controller.signal);
+      try {
+        spans = await ask(session);
+      } catch (error) {
+        // The pass ran out, or the address changed (a phone between networks):
+        // a new one, once.
+        if (!(error && error.code === "challenge" && CHECK && !error.spans)) throw error;
+        spans = await ask(await getPass(controller.signal, true));
+      }
       counted = { spans: spans.length, filled: spans.filter((s) => s.emoji).length };
       // The last emojis may still be landing: words are put back once they have.
       await lander?.finish();
@@ -241,7 +305,8 @@
     } finally {
       clearTimeout(timer);
       window.EmojinizeStats?.writer({
-        outcome,
+        // The counts know no "challenge": a writer the check stopped was refused.
+        outcome: outcome === "challenge" ? "refused" : outcome,
         chars: text.length,
         spans: counted.spans,
         filled: counted.filled,

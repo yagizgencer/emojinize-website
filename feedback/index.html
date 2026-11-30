@@ -40,29 +40,24 @@
 
   <main class="pg pg-feedback" data-emojinize="ui">
     <div class="whead">
-      <div class="deco" aria-hidden="true"><span>🐞</span><span>💡</span><span>💬</span></div>
+      <div class="deco" aria-hidden="true"><span>🗣️</span><span>💬</span><span>👂</span></div>
       <h1 class="disp sm" id="fb-title">Tell us how it's going</h1>
       <p class="lede" id="fb-lede">We read every message. They decide what we fix and build next.</p>
     </div>
 
     <form class="scard fcard" id="fb" novalidate>
       <fieldset>
-        <legend class="label">What is it about?</legend>
+        <legend class="label">What is it about? <span class="req" aria-hidden="true">*</span></legend>
         <div class="ftiles">
-          <label class="tile"><input type="radio" name="topic" value="broken"><span class="e" aria-hidden="true">🐞</span>Something is broken</label>
-          <label class="tile"><input type="radio" name="topic" value="quality"><span class="e" aria-hidden="true">🎯</span>An emoji didn't fit</label>
-          <label class="tile"><input type="radio" name="topic" value="idea"><span class="e" aria-hidden="true">💡</span>An idea</label>
-          <label class="tile"><input type="radio" name="topic" value="experience"><span class="e" aria-hidden="true">💬</span>How it feels to use</label>
+          <label class="tile"><input type="radio" name="topic" value="broken" required><span class="e" aria-hidden="true">🐞</span>Something is broken</label>
+          <label class="tile"><input type="radio" name="topic" value="idea"><span class="e" aria-hidden="true">💡</span>I have an idea</label>
+          <label class="tile"><input type="radio" name="topic" value="experience"><span class="e" aria-hidden="true">💬</span>General experience</label>
           <label class="tile"><input type="radio" name="topic" value="other"><span class="e" aria-hidden="true">✏️</span>Something else</label>
         </div>
       </fieldset>
       <div class="fld">
-        <label class="label" for="msg">Your message</label>
-        <textarea class="field" id="msg" name="message" rows="5" maxlength="5000" placeholder="Tell us more."></textarea>
-      </div>
-      <div class="fld">
-        <label class="label" for="website">Website <span class="optnote">optional, if it is about one</span></label>
-        <input class="field" id="website" name="website" type="text" maxlength="200" autocomplete="off" placeholder="e.g. a news site, Gmail, Reddit">
+        <label class="label" for="msg">Your feedback <span class="req" aria-hidden="true">*</span></label>
+        <textarea class="field" id="msg" name="message" rows="5" maxlength="5000" required placeholder="Please tell us more, any detail helps."></textarea>
       </div>
       <!-- People never see or reach this; a bot that fills it in is told
            its message went through, and nothing is kept. -->
@@ -71,10 +66,12 @@
         <input id="company" name="company" type="text" tabindex="-1" autocomplete="off">
       </div>
       <div id="turnstile"></div>
+      <!-- What is missing or how sending went, beside the button, so the
+           card never grows under it. -->
       <div class="wrow">
+        <p class="note" id="fb-status" role="status" aria-live="polite"></p>
         <button class="sbtn primary" id="send" type="submit">Send feedback</button>
       </div>
-      <p class="note" id="fb-status" role="status" aria-live="polite"></p>
     </form>
 
     <section class="scard thanks" id="thanks" hidden aria-labelledby="thanks-h">

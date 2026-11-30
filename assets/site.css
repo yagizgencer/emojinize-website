@@ -31,6 +31,9 @@
   --warn: #d99b1c;
   --line: #8e8e96;
   --seg-on: #ffffff;
+  /* The popup's size slider: its ticks and empty track, and its thumb. */
+  --tick: #b6b6bd;
+  --thumb: #ffffff;
   /* content.css's toggle highlight. */
   --hl: rgba(255, 176, 64, 0.22);
   --hl-hover: rgba(255, 176, 64, 0.42);
@@ -69,6 +72,8 @@
     --bad: #ff6b6b;
     --line: #75757d;
     --seg-on: #3a3a40;
+    --tick: #5e5e66;
+    --thumb: #f3f3f4;
     --hl: rgba(255, 176, 64, 0.2);
     --hl-hover: rgba(255, 176, 64, 0.38);
     --sel: rgba(96, 165, 250, 0.32);
@@ -253,7 +258,8 @@ kbd {
 }
 
 .scard {
-  padding: 26px 28px;
+  --pad-y: 26px;
+  padding: var(--pad-y) 28px;
   border: 1px solid var(--border);
   border-radius: var(--r-card);
   background: var(--card);
@@ -301,7 +307,8 @@ kbd {
 }
 
 .note:empty,
-#turnstile:empty {
+#turnstile:empty,
+#check:empty {
   display: none;
 }
 
@@ -564,9 +571,37 @@ kbd {
 }
 
 /* Room above each line: the words' box (1.2em), the row of emojis, and
-   0.38em of air between the row and the line above. */
+   0.38em of air between the row and the line above. A line's box holds its
+   words with half of that room above them and half below (--half); the
+   first line's row stands higher than its half (--over). */
 .an[data-mode="ontop"] {
-  line-height: max(2.4em, calc(1.62em + var(--glyph-size) * 1em));
+  --lh: max(2.4em, calc(1.62em + var(--glyph-size) * 1em));
+  --half: calc((var(--lh) - 1.2em) / 2);
+  --over: max(0px, calc(var(--glyph-size) * 1em + 0.04em - var(--half)));
+  line-height: var(--lh);
+}
+
+/* Centred in its box, as plain text is: with the row standing out of the
+   first line's box and the room under the last line empty, text with emojis
+   sat high in every box (the tour's story: 7px over the first row, 34px under
+   the last line). The first block makes room for its row, the last gives its
+   empty room back. Home's paragraphs start under the title, not at the top of
+   the card. The writer's result is the text's own box. */
+.an[data-mode="ontop"]:first-child {
+  margin-top: var(--over);
+}
+
+.an[data-mode="ontop"]:last-child {
+  margin-bottom: calc(-1 * var(--half));
+}
+
+.demo-body > .an[data-mode="ontop"]:first-child {
+  margin-top: 0;
+}
+
+.result.an[data-mode="ontop"] {
+  margin: 0;
+  padding-top: calc(4px + var(--over));
 }
 
 /* --fit: the size site.js fit() gives the rows of a line, so neighbours keep
@@ -811,7 +846,9 @@ html:not(.js) .lc-layer:not(:first-child) {
 /* Room between the tabs and the emojis over the title's words. */
 .lc-stage {
   display: grid;
-  margin-top: 16px;
+  /* As much room over the title's emojis, under the tabs (the card's gap
+     between them is 14px), as the card leaves under the last line. */
+  margin-top: max(0px, calc(var(--pad-y, 26px) - 13px));
 }
 
 .lc-layer {
@@ -947,26 +984,6 @@ textarea.field {
 
 /* ---------- tour ---------- */
 
-.banner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px 14px;
-  padding: 14px 18px;
-  border: 1px solid var(--tint-edge);
-  border-radius: var(--r-card);
-  background: var(--tint);
-}
-
-.banner .e {
-  font: 26px/1 var(--emoji);
-}
-
-.banner div {
-  flex: 1;
-  min-width: 200px;
-}
-
 .trail {
   display: grid;
   grid-template-columns: 230px minmax(0, 1fr);
@@ -1034,10 +1051,11 @@ textarea.field {
   color: var(--accent-ink);
 }
 
+/* As tall as its step: a short step (the writer's) left a band of empty card
+   under its last line. */
 .tcard {
   display: flex;
   flex-direction: column;
-  min-height: 380px;
 }
 
 .step-c {
@@ -1045,6 +1063,13 @@ textarea.field {
   flex-direction: column;
   align-items: flex-start;
   gap: 16px;
+}
+
+/* A step's intro is one or two sentences: a wide card keeps a short one on
+   one line, and wraps a long one before its lines get too long to read. The
+   extension's tour has the same (.copy p, below). */
+.step-c .lede {
+  max-width: 100ch;
 }
 
 .step-c h1:focus {
@@ -1140,12 +1165,16 @@ textarea.field {
   background: var(--bg);
 }
 
+/* The same size plain (the preview's Revert, the words to select) as with
+   emojis. */
 .story p {
   margin: 0;
+  font-size: 16.5px;
 }
 
-.story p.an {
-  font-size: 16.5px;
+/* Plain, the title needs no room above it for emojis. */
+.story h3.story-t:not(.an) {
+  margin-top: 0;
 }
 
 .sel {
@@ -1203,6 +1232,572 @@ textarea.field {
   background: var(--accent);
 }
 
+/* ---------- the tour preview's stand-ins (tour.js, without the extension) ----------
+   What the extension draws, so each step can be tried here: the Emojinize
+   menu (popup.html), the selection button and the result card (ui.js), in
+   their colours and sizes. */
+
+/* Over each stand-in: a simulation, and what of (tour.js sim). */
+.sim {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
+.sim-t {
+  padding: 2px 9px;
+  border: 1px dashed var(--tint-edge);
+  border-radius: 999px;
+  background: var(--tint);
+  color: var(--fg);
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* The first step's advice: add the extension first, or keep going. */
+.getit {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  max-width: 640px;
+  padding: 18px 20px;
+  border: 1px solid var(--tint-edge);
+  border-radius: var(--r-card);
+  background: var(--tint);
+}
+
+.getit p {
+  margin: 0;
+}
+
+.getit .getit-t {
+  font-weight: 650;
+  font-size: 16.5px;
+}
+
+.getit .cta {
+  margin-top: 6px;
+}
+
+/* An icon named in the copy, in a small box, as the extension's tour draws it. */
+.pv-ico {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 22px;
+  margin: 0 1px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--fg);
+  vertical-align: -5px;
+}
+
+.pv-ico svg,
+.pv-ico img {
+  display: block;
+}
+
+.pv-ico img[height="20"] {
+  width: 19px;
+  height: 16px;
+}
+
+/* The preview's pin step: "You have not installed the extension yet", the
+   word a link to the store. */
+.chip a {
+  color: var(--fg);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--tint-edge);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+/* A menu beside what it works on; on a phone, above it. */
+.pv-demo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 272px;
+  gap: 18px;
+  align-items: start;
+  width: 100%;
+}
+
+.pv-demo > .pm {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.pv-demo > :not(.pm) {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.step-c {
+  container-type: inline-size;
+}
+
+@container (max-width: 720px) {
+  .pv-demo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pv-demo > .pm,
+  .pv-demo > :not(.pm) {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .pv-demo > .pm {
+    width: 100%;
+    max-width: 320px;
+  }
+}
+
+/* The Emojinize menu, as popup.html draws it. */
+.pm {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--bg);
+  box-shadow: var(--shadow);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.pm-brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.pm-brand img {
+  display: block;
+}
+
+.pm-brand b {
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.pm-act {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 54px;
+  padding: 0 12px;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  background: var(--bg);
+  font-weight: 600;
+  font-size: 13.5px;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+
+.pm-act:hover {
+  background: var(--sunken);
+}
+
+.pm-act.primary {
+  border-color: var(--tint-edge);
+  background: var(--tint);
+}
+
+.pm-act.primary:hover {
+  background: color-mix(in srgb, var(--tint) 75%, var(--accent));
+}
+
+.pm-act .em {
+  flex: none;
+  width: 26px;
+  font: 22px/1 var(--emoji);
+  text-align: center;
+}
+
+.pm-act .em svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+  margin: 0 auto;
+  color: var(--muted);
+}
+
+.pm-act .lab {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  line-height: 1.25;
+}
+
+.pm .sub {
+  display: block;
+  font-size: 11px;
+  font-weight: 450;
+  color: var(--muted);
+}
+
+.pm-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.pm-row .nm {
+  font-weight: 550;
+}
+
+.pm-sw {
+  position: relative;
+  flex: none;
+  width: 36px;
+  height: 21px;
+  padding: 0;
+  border: 0;
+  border-radius: 11px;
+  background: var(--edge);
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.pm-sw::after {
+  content: "";
+  position: absolute;
+  top: 2.5px;
+  left: 2.5px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  transition: transform 0.15s ease;
+}
+
+.pm-sw[aria-checked="true"] {
+  background: var(--accent);
+}
+
+.pm-sw[aria-checked="true"]::after {
+  transform: translateX(15px);
+}
+
+/* The popup's Display settings, open: its heading, then its grey panel
+   (popup.html #disclose, #settings). */
+.pm-open {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  font-weight: 550;
+  font-size: 13px;
+}
+
+.pm-open svg {
+  color: var(--muted);
+}
+
+.pm-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0 -16px -14px;
+  padding: 14px 16px;
+  border-top: 1px solid var(--border);
+  border-radius: 0 0 14px 14px;
+  background: var(--sunken);
+}
+
+.pm-label {
+  display: block;
+  margin-bottom: 7px;
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 650;
+  line-height: 1.3;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+/* The size slider, as popup.html draws it: the same fox small at one end
+   and large at the other, the track amber up to the thumb (--fill, set by
+   tour.js), and a tick under each of the five stops. */
+.pv-sl {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.pv-sl .face {
+  flex: none;
+  font-family: var(--emoji);
+  line-height: 1;
+}
+
+.pv-sl .face.small {
+  font-size: 15px;
+}
+
+.pv-sl .face.large {
+  font-size: 23px;
+}
+
+.pv-sl .tr {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 24px;
+}
+
+.pv-sl input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 20px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.pv-sl input[type="range"]::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--accent) var(--fill, 50%), var(--tick) var(--fill, 50%));
+}
+
+.pv-sl input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  margin-top: -6px;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  background: var(--thumb);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+/* Firefox draws the same with its own parts. */
+.pv-sl input[type="range"]::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--tick);
+}
+
+.pv-sl input[type="range"]::-moz-range-progress {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+
+.pv-sl input[type="range"]::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  background: var(--thumb);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+.pv-sl .ticks {
+  position: absolute;
+  left: 7px;
+  right: 7px;
+  top: 19px;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.pv-sl .ticks i {
+  display: block;
+  width: 2px;
+  height: 5px;
+  border-radius: 1px;
+  background: var(--tick);
+}
+
+/* The popup's two-way switch: the chosen side filled amber. */
+.segmented {
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 8px;
+  background: var(--bg);
+}
+
+.segmented button {
+  flex: 1;
+  height: 28px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 550;
+  cursor: pointer;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.segmented button[aria-checked="true"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.segmented button:hover:not([aria-checked="true"]) {
+  color: var(--fg);
+}
+
+/* The story to select in, with the selection button and the card over it. */
+.pv-pick {
+  position: relative;
+  width: 100%;
+}
+
+.pv-pick .story ::selection {
+  background: rgba(96, 165, 250, 0.35);
+}
+
+/* ui.js's bubble: the mark alone, a ring in the logo's yellow. */
+.pv-bubble {
+  position: absolute;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4.5px;
+  border: 1.5px solid #e3ac2a;
+  border-radius: 9px;
+  background: var(--bg);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.17), 0 2px 6px rgba(0, 0, 0, 0.1);
+  cursor: pointer;
+  transition: border-color 0.12s, background-color 0.12s, box-shadow 0.12s;
+}
+
+.pv-bubble:hover {
+  border-color: #d59300;
+  background: #fffaf0;
+  box-shadow: 0 0 0 3px rgba(251, 196, 51, 0.22), 0 10px 30px rgba(0, 0, 0, 0.17);
+}
+
+.pv-bubble img {
+  display: block;
+}
+
+/* ui.js's result card. */
+.pv-card {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  width: max-content;
+  max-width: min(440px, 100%);
+  padding: 11px 14px 8px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--bg);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.17), 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+.pv-card[hidden] {
+  display: none;
+}
+
+.pv-card:focus {
+  outline: none;
+}
+
+.pv-card-h {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 9px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.pv-card-t {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.pv-card-t img {
+  display: block;
+}
+
+.pv-x {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.pv-x:hover {
+  color: var(--fg);
+}
+
+.pv-card .an {
+  margin: 0;
+  font-size: 15.5px;
+}
+
+.pv-card .none {
+  max-width: 320px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
+@media (prefers-color-scheme: dark) {
+  .pv-bubble {
+    border-color: #d9a82e;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.35);
+  }
+
+  .pv-bubble:hover {
+    border-color: #f0c04a;
+    background: #2b2820;
+    box-shadow: 0 0 0 3px rgba(251, 196, 51, 0.18), 0 10px 30px rgba(0, 0, 0, 0.55);
+  }
+
+  .pv-card {
+    background: #212124;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.35);
+  }
+}
+
 /* ---------- feedback ---------- */
 
 .pg-feedback .scard,
@@ -1251,9 +1846,22 @@ textarea.field {
   font-size: 24px;
 }
 
-/* Send, on the right. */
+/* Send, on the right; what is missing, or how sending went, on its left in
+   the same row, so the card never grows under the button. */
 .fcard .wrow {
   justify-content: flex-end;
+}
+
+.fcard .wrow .note {
+  flex: 1;
+  min-width: 0;
+}
+
+/* A field that must be filled in. */
+.req {
+  color: var(--bad);
+  font-weight: 700;
+  letter-spacing: 0;
 }
 
 .thanks {
@@ -1389,7 +1997,8 @@ textarea.field {
   font-variant-numeric: tabular-nums;
 }
 
-#back[data-gone="true"] {
+#back[data-gone="true"],
+#next[data-gone="true"] {
   visibility: hidden;
 }
 
@@ -1437,7 +2046,7 @@ html[data-emojinize-tour="host"] #step .copy h1:focus {
 
 html[data-emojinize-tour="host"] #step .copy p {
   margin: 0;
-  max-width: 62ch;
+  max-width: 100ch;
   color: var(--muted);
   font-size: 17px;
   text-wrap: pretty;
@@ -1618,6 +2227,24 @@ html[data-emojinize-tour="host"] #step .option[aria-checked="true"] .tick {
     center / 13px no-repeat;
 }
 
+/* With emojis on top, the first line's row stands in the card's top padding
+   and the room under the last line stays empty: the story sat high (11px over
+   the first row, 37px under the last line). While the card holds emojis, its
+   padding moves from under the text to over it (the extension adds room over
+   the first line only as far as the padding lacks it, so the top takes the
+   row's height and the even gap); plain or in Toggle, it is even again. */
+html[data-emojinize-tour="host"][data-emojinize-mode="ontop"] #step .story:has([data-emojinize="wrapper"]) {
+  padding-top: 47px;
+  padding-bottom: 10px;
+}
+
+/* The welcome step's one sentence: no room is left under a single line, so
+   less moves (it sat 8px under the card's top and 27px over its bottom). */
+html[data-emojinize-tour="host"][data-emojinize-mode="ontop"] #step .card:has(> .hero-sample [data-emojinize="wrapper"]) {
+  padding-top: 36px;
+  padding-bottom: 12px;
+}
+
 /* The sample story, in the serif the tour sets it in. */
 html[data-emojinize-tour="host"] #step .story {
   display: block;
@@ -1767,7 +2394,8 @@ html[data-emojinize-tour="host"] #step kbd {
   }
 
   .scard {
-    padding: 32px 36px;
+    --pad-y: 32px;
+    padding: var(--pad-y) 36px;
   }
 
   .deco {
@@ -1816,7 +2444,7 @@ html[data-emojinize-tour="host"] #step kbd {
   }
 
   .demo-body p.an,
-  .story p.an {
+  .story p {
     font-size: 19px;
   }
 
@@ -1856,13 +2484,13 @@ html[data-emojinize-tour="host"] #step kbd {
     min-height: 280px;
   }
 
-  /* Feedback: the form across the page, the five topics on one row. */
+  /* Feedback: the form across the page, the four topics on one row. */
   .pg-feedback .scard {
     max-width: none;
   }
 
   .ftiles {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 12px;
   }
 
@@ -1969,7 +2597,8 @@ html[data-emojinize-tour="host"] #step kbd {
   }
 
   .scard {
-    padding: 18px;
+    --pad-y: 18px;
+    padding: var(--pad-y);
   }
 
   .rail {
@@ -1983,10 +2612,6 @@ html[data-emojinize-tour="host"] #step kbd {
 
   .rail .t {
     display: none;
-  }
-
-  .tcard {
-    min-height: 0;
   }
 
   .copies {

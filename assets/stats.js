@@ -147,7 +147,9 @@
   function charsBucket(n) {
     if (n < 100) return "1-99";
     if (n < 500) return "100-499";
-    return "500-1000";
+    if (n <= 1000) return "500-1000";
+    if (n <= 5000) return "1001-5000";
+    return "5001-10000";
   }
 
   function filledBucket(spans, filled) {

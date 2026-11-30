@@ -39,16 +39,23 @@ localhost, the dev ones (which accept `http://localhost:8000`).
 - **Write**, for visitors without the extension: the inference gateway
   (emojinize-server `gateway/`) with `WEB_TOKEN`, the gateway's token for this
   site. It is public, like the extension's: what it buys is a budget of its
-  own (20 requests per address a minute, one text of at most 1,000
-  characters), and deleting the gateway's `WEB_TOKEN` secret turns the demo
-  off without touching the extension. Empty here, pressing Emojinize says the
-  demo opens soon.
+  own (20 requests per address a minute, one text of at most 10,000
+  characters, its words sent in requests of 256), and deleting the gateway's
+  `WEB_TOKEN` secret turns the demo off without touching the extension. Empty
+  here, pressing Emojinize says the demo opens soon. With the gateway's
+  `TURNSTILE_SECRET` set, the writer first gets a pass: Cloudflare Turnstile
+  (`TURNSTILE_SITE_KEY`, the feedback form's widget) checks for a person, and
+  `POST /v1/session` answers with a pass for half an hour from that address,
+  kept in the page's memory (`write.js` getPass); locally, Cloudflare's
+  always-passing test key and test secret.
 - **Feedback**: the feedback Worker (emojinize-server `feedback/`), which keeps
   messages in Cloudflare D1 and counts them for the usage dashboard; Grafana's
   "Emojinize: feedback" dashboard reads them. The form posts
-  `{topic, message, website, source, version, env, turnstile, company}`;
+  `{topic, message, source, version, env, turnstile, company}`;
   `company` is a field people never see, which bots fill in. `topic` is one of
-  `broken`, `quality`, `idea`, `experience` and `other`, and `source` one of
+  `broken`, `idea`, `experience` and `other` (the Worker also still takes
+  `quality`, the "An emoji didn't fit" tile the form had until 2026-11-30),
+  and `source` one of
   `popup`, `tour`, `prompt`, `uninstall` and `site`: the telemetry Worker's
   `FEEDBACK_VOCAB`. With `TURNSTILE_SITE_KEY` set (and the Worker's
   `TURNSTILE_SECRET`), the form also needs a Cloudflare Turnstile token. With
@@ -82,6 +89,13 @@ content script at `document_start` on emojinize.com, are the whole hand-off:
   changed there only.
   Only the tour's own controls are marked `data-emojinize="ui"` on that page:
   the extension emojinizes the sample story inside `#step`.
+  Without the extension, `assets/tour.js` shows the preview there instead:
+  what Emojinize does, tried on stand-ins for what the extension draws (the
+  menu, the selection button and card, the display settings), the pin step
+  saying how once it is installed, the first step suggesting the extension first
+  for the hands-on tour, the last one Add to Chrome. Its store links open
+  beside the tour, and on a fresh install the extension reloads every open
+  tour tab, so the preview becomes the real tour.
 
 Everything the extension should not annotate also carries
 `data-emojinize="ui"` (the header, and every page's working parts). The page

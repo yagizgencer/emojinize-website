@@ -7,6 +7,12 @@
  * POST /v1/emoji streams one emoji per word as Server-Sent Events,
  * `data: {"i": n, "emoji": "…"}`, ending with `data: {"done": true, …}`.
  * Offsets are code points, never UTF-16 (emojinize-server app/schemas.py).
+ *
+ * With Turnstile on, every call carries the writer's pass (options.session,
+ * X-Emojinize-Session), got from POST /v1/session with the widget's token
+ * (session below); without a good one the gateway answers 401 "challenge".
+ * A long text's words go to /v1/emoji in requests of EMOJI_BATCH, one after
+ * another: the gateway takes at most 256 from the site at a time.
  */
 (() => {
   "use strict";
@@ -19,9 +25,13 @@
     }
   }
 
+  /** Words per /v1/emoji request (the gateway's WEB_MAX_ITEMS is 256). */
+  const EMOJI_BATCH = 256;
+
   /** The gateway's answers, as the codes the page has words for. */
   function codeFor(status, body) {
     const error = body && typeof body.error === "string" ? body.error : "";
+    if (error === "challenge") return "challenge";
     if (status === 429) return error === "queue full" ? "busy" : "rate_limited";
     if (status === 503) return error === "unavailable" ? "unavailable" : "warming_up";
     if (status === 401 || status === 403) return "refused";
@@ -36,7 +46,12 @@
     try {
       response = await fetchImpl(base + path, {
         method: "POST",
-        headers: { "content-type": "application/json", accept, authorization: `Bearer ${token}` },
+        headers: {
+          "content-type": "application/json",
+          accept,
+          authorization: `Bearer ${token}`,
+          ...(options.session ? { "x-emojinize-session": options.session } : {}),
+        },
         body: JSON.stringify(body),
         signal,
       });
@@ -87,8 +102,42 @@
     if (options.onSpans) options.onSpans(spans);
     if (!spans.length) return spans;
 
-    const items = spans.map(({ si, cs, ce }) => ({ si, cs, ce }));
-    const streamed = await post(options, "/v1/emoji", { sentences: result.sentences, items, decoder: "qwen3" }, "text/event-stream");
+    // In requests of EMOJI_BATCH, one after another, each with every sentence
+    // (the gateway checks they add up to one text's length) and its own words.
+    for (let from = 0; from < spans.length; from += EMOJI_BATCH) {
+      const batch = spans.slice(from, from + EMOJI_BATCH);
+      const items = batch.map(({ si, cs, ce }) => ({ si, cs, ce }));
+      let streamed;
+      try {
+        streamed = await post(options, "/v1/emoji", { sentences: result.sentences, items, decoder: "qwen3" }, "text/event-stream");
+      } catch (error) {
+        // A later request failing keeps what the earlier ones brought.
+        if (from > 0) error.spans = spans;
+        throw error;
+      }
+      const finished = await readStream(streamed, batch.length, (i, emoji) => {
+        const index = from + i;
+        if (emoji) {
+          spans[index].emoji = emoji;
+          if (options.onEmoji) options.onEmoji(index, emoji);
+        } else if (spans[index].emoji === null && options.onEmoji) {
+          // Declined: said too, so the words after it need not wait for it.
+          options.onEmoji(index, null);
+        }
+      }, options, spans);
+      if (!finished && batch.some((s) => s.emoji === null)) {
+        throw Object.assign(new ApiError("stream_aborted"), { spans });
+      }
+    }
+    return spans;
+  }
+
+  /**
+   * Reads one /v1/emoji stream, handing each answer to `each(i, emoji)` (i in
+   * this request's words; emoji null for one declined). True once the stream
+   * said it was done.
+   */
+  async function readStream(streamed, count, each, options, spans) {
     const reader = streamed.body.getReader();
     const decoder = new TextDecoder();
     let buffer = "";
@@ -113,23 +162,28 @@
           if (!event || typeof event !== "object") continue;
           if (event.done) finished = true;
           const i = event.i;
-          if (!Number.isInteger(i) || i < 0 || i >= spans.length) continue;
-          if (typeof event.emoji === "string" && event.emoji) {
-            spans[i].emoji = event.emoji;
-            if (options.onEmoji) options.onEmoji(i, event.emoji);
-          } else if (spans[i].emoji === null && options.onEmoji) {
-            // Declined: said too, so the words after it need not wait for it.
-            options.onEmoji(i, null);
-          }
+          if (!Number.isInteger(i) || i < 0 || i >= count) continue;
+          each(i, typeof event.emoji === "string" && event.emoji ? event.emoji : null);
         }
       }
     } catch {
       throw Object.assign(new ApiError(options.signal && options.signal.aborted ? "cancelled" : "stream_aborted"), { spans });
     }
-    if (!finished && spans.some((s) => s.emoji === null)) {
-      throw Object.assign(new ApiError("stream_aborted"), { spans });
+    return finished;
+  }
+
+  /** A pass for the writer, from the Turnstile widget's token: { session, expiresIn } (seconds). */
+  async function session(turnstile, options) {
+    const response = await post(options, "/v1/session", { turnstile }, "application/json");
+    let body = null;
+    try {
+      body = await response.json();
+    } catch {
+      throw new ApiError("failed");
     }
-    return spans;
+    if (!body || typeof body.session !== "string") throw new ApiError("failed");
+    const expiresIn = Number(body.expires_in);
+    return { session: body.session, expiresIn: Number.isFinite(expiresIn) && expiresIn > 0 ? expiresIn : 0 };
   }
 
   /**
@@ -150,5 +204,5 @@
     return out + cps.slice(pos).join("");
   }
 
-  globalThis.EmojinizeApi = Object.freeze({ emojinize, serialize, ApiError, codeFor });
+  globalThis.EmojinizeApi = Object.freeze({ emojinize, session, serialize, ApiError, codeFor, EMOJI_BATCH });
 })();

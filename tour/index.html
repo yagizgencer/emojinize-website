@@ -36,13 +36,16 @@
       <a href="/feedback/">Feedback</a>
       <a href="/privacy/">Privacy</a>
     </nav>
-    <a class="storelink" href="https://chromewebstore.google.com/detail/cbofieekacidabdkojipfaokcahhbplm" data-store="nav">Chrome Store<svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3H3.5A1.5 1.5 0 0 0 2 4.5v6A1.5 1.5 0 0 0 3.5 12h6a1.5 1.5 0 0 0 1.5-1.5V9"/><path d="M8.5 2H12v3.5M12 2L6.5 7.5"/></svg></a>
+    <a class="storelink" href="https://chromewebstore.google.com/detail/cbofieekacidabdkojipfaokcahhbplm" data-store="nav" target="_blank" rel="noopener">Chrome Store<svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3H3.5A1.5 1.5 0 0 0 2 4.5v6A1.5 1.5 0 0 0 3.5 12h6a1.5 1.5 0 0 0 1.5-1.5V9"/><path d="M8.5 2H12v3.5M12 2L6.5 7.5"/></svg></a>
   </header>
 
   <!-- With the extension installed, it sets <html data-emojinize-tour="host">
-       and runs the tour in #step, #rail, #dots, #back and #next.
+       and runs the tour in #step, #rail, #dots, #back and #next, hands-on.
        Only the tour's own controls are marked data-emojinize="ui": the
-       extension emojinizes the sample story inside #step, as the tour asks. -->
+       extension emojinizes the sample story inside #step, as the tour asks.
+       Without it, assets/tour.js shows the preview in the same places: what
+       Emojinize does, tried on stand-ins, its first step suggesting the
+       extension first and its last one Add to Chrome. -->
   <main class="pg pg-tour">
     <!-- Each step's three title emoji, by step. The one copy: assets/tour.js
          reads it, and so does the extension's welcome.js when it runs the tour. -->
@@ -57,12 +60,6 @@
         "finish": ["🏁", "🎉", "🚀"]
       }
     </script>
-    <div class="banner" data-when="new" data-emojinize="ui">
-      <span class="e" aria-hidden="true">🧩</span>
-      <div><b>The tour runs with the extension.</b> Add Emojinize to Chrome and this tour opens by itself, driven by the real menu, right click and shortcuts.</div>
-      <a class="sbtn primary sm" href="https://chromewebstore.google.com/detail/cbofieekacidabdkojipfaokcahhbplm" data-store="tour">Add to Chrome</a>
-    </div>
-
     <div class="trail">
       <ol class="rail" id="rail" aria-label="Steps" data-emojinize="ui"></ol>
       <div class="tmain">
