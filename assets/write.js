@@ -93,11 +93,14 @@
   // Loaded with the page, so the check has usually run by the first press.
   if (live && CHECK) {
     window.onEmojinizeWriterCheck = () => {
-      widget = window.turnstile.render("#check", {
+      const box = document.getElementById("check");
+      widget = window.turnstile.render(box, {
         sitekey: CHECK,
         appearance: "interaction-only",
         theme: "auto",
       });
+      // Out of the card's layout while it shows nothing (site.css .idle).
+      new ResizeObserver(() => box.classList.toggle("idle", box.offsetHeight === 0)).observe(box);
     };
     const script = document.createElement("script");
     script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onEmojinizeWriterCheck&render=explicit";

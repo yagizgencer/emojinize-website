@@ -312,6 +312,14 @@ kbd {
   display: none;
 }
 
+/* Turnstile with nothing to show: drawn (so its check still runs) but out of
+   the card's flow, so the card's gap leaves no empty band. It comes back in
+   once it has a height, when it needs a click (write.js, feedback.js). */
+#turnstile.idle,
+#check.idle {
+  position: absolute;
+}
+
 .label {
   margin: 0;
   color: var(--muted);

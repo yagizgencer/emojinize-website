@@ -81,11 +81,14 @@
   let widget = null;
   if (config.TURNSTILE_SITE_KEY) {
     window.onEmojinizeTurnstile = () => {
-      widget = window.turnstile.render("#turnstile", {
+      const box = $("turnstile");
+      widget = window.turnstile.render(box, {
         sitekey: config.TURNSTILE_SITE_KEY,
         appearance: "interaction-only",
         theme: "auto",
       });
+      // Out of the form's layout while it shows nothing (site.css .idle).
+      new ResizeObserver(() => box.classList.toggle("idle", box.offsetHeight === 0)).observe(box);
     };
     const script = document.createElement("script");
     script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onEmojinizeTurnstile&render=explicit";
