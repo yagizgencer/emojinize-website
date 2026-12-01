@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Add Emojinize to Chrome</title>
+  <meta name="robots" content="noindex">
+  <meta name="description" content="Emojinize: emojis for the words you read. Free for Chrome.">
+  <!-- emojinize.com/chrome (and /install, the same page): a short link to hand out. It opens the extension's Chrome Web Store listing at once.
+       Ad tags it arrived with (utm_source, utm_medium, utm_campaign) are passed on, as the site's own store links do
+       (assets/site.js storeUrl), so the store's statistics count the install under them; a plain visit is tagged
+       utm_source=emojinize.com, utm_medium=link. Without JavaScript the refresh below goes to the same listing. -->
+  <meta http-equiv="refresh" content="0; url=https://chromewebstore.google.com/detail/cbofieekacidabdkojipfaokcahhbplm?utm_source=emojinize.com&amp;utm_medium=link">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/icon32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/assets/icons/icon16.png">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script>
+    (() => {
+      const store = new URL("https://chromewebstore.google.com/detail/cbofieekacidabdkojipfaokcahhbplm");
+      const here = new URLSearchParams(location.search);
+      const tags = ["utm_source", "utm_medium", "utm_campaign"].map((k) => [k, here.get(k)]).filter(([, v]) => v && /^[\w.-]{1,64}$/.test(v));
+      if (tags.length) tags.forEach(([k, v]) => store.searchParams.set(k, v));
+      else { store.searchParams.set("utm_source", "emojinize.com"); store.searchParams.set("utm_medium", "link"); }
+      window.EMOJINIZE_STORE_TARGET = store.href;
+      location.replace(store.href);
+    })();
+  </script>
+</head>
+<body>
+  <main class="pg">
+    <div class="whead">
+      <h1 class="disp sm">Opening the Chrome Web Store…</h1>
+      <p class="lede">If nothing happens, <a href="https://chromewebstore.google.com/detail/cbofieekacidabdkojipfaokcahhbplm?utm_source=emojinize.com&amp;utm_medium=link">open Emojinize in the Chrome Web Store</a>, or visit <a href="/">emojinize.com</a>.</p>
+    </div>
+  </main>
+</body>
+</html>
