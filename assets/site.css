@@ -689,6 +689,12 @@ kbd {
   min-width: 0;
 }
 
+/* Home's lede wraps shorter than other pages' (58-60ch) so it leaves room
+   on its right before the demo card. */
+.hero .lede {
+  max-width: 50ch;
+}
+
 .act {
   display: flex;
   flex-direction: column;
