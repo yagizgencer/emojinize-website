@@ -630,6 +630,20 @@
   let current = 0;
   let cleanup = null;
 
+  // The step survives a reload of the tab (the tab's sessionStorage; a new
+  // tab starts at the beginning). The extension's tour keeps its own
+  // (emojinize-tour-step), so this preview becoming the real tour on install
+  // starts that at the beginning.
+  const STEP_KEY = "emojinize:tour:step";
+  const savedStep = () => {
+    try {
+      const n = Number(sessionStorage.getItem(STEP_KEY));
+      return Number.isInteger(n) && n >= 0 && n < STEPS.length ? n : 0;
+    } catch {
+      return 0;
+    }
+  };
+
   function show(index, focus) {
     try {
       cleanup?.();
@@ -638,6 +652,11 @@
     }
     cleanup = null;
     current = Math.max(0, Math.min(STEPS.length - 1, index));
+    try {
+      sessionStorage.setItem(STEP_KEY, String(current));
+    } catch {
+      /* storage refused: a reload starts over */
+    }
     const step = STEPS[current];
     window.EmojinizeStats?.tourStep(step.id);
     stepEl.innerHTML =
@@ -685,5 +704,5 @@
     else if (event.key === "ArrowLeft" && current > 0) show(current - 1, true);
   });
 
-  show(0, false);
+  show(savedStep(), false);
 })();

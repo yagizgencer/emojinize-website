@@ -47,11 +47,14 @@ back to the sample. Nothing about the trailer is counted.
 
 Links open in the same tab, to the site's own pages and away from it (the
 Chrome Web Store, the feedback form), as most sites do; Back comes back. The
-one exception is the tour, which doesn't remember its step: there, everything
-that leaves it (Add to Chrome, the header's Chrome Store, the store link in
-the pin step, Try it now, the extension's privacy link) opens beside it, says
-so to screen readers ("opens in a new tab"), and the store links let the
-extension turn that tab into the real tour once it is installed.
+one exception is the tour, a walk-through people are in the middle of: there,
+everything that leaves it (Add to Chrome, the header's Chrome Store, the store
+link in the pin step, Try it now, the extension's privacy link) opens beside
+it, so the tour stays as they left it, says so to screen readers ("opens in a
+new tab"), and the store links let the extension turn that tab into the real
+tour once it is installed. A reload keeps the tour's step (the tab's
+sessionStorage: `emojinize:tour:step` for the preview, `emojinize-tour-step`
+for the extension's tour from 1.1); a new tab starts at the beginning.
 
 ## Preview locally
 
