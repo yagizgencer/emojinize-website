@@ -20,7 +20,10 @@ rotates its story through six languages (`assets/carousel.js`), one
 `data-story` per language: `lake`, then `lake-zh`, `lake-es`, `lake-hi`,
 `lake-ar` and `lake-tr`, all recorded from production on 2026-11-14 the way
 the extension asks (`/v1/mark`, then `/v1/emoji`; Gemma 4 E4B decoder). The
-note at the top of `samples.js` says how the texts were chosen.
+note at the top of `samples.js` says how the texts were chosen. Dots after
+the six tabs open a note ("Don't see your language? Emojinize works the same
+in any language.") with a link that opens Write in a new tab, so nobody takes
+the six for the full list.
 
 ## Preview locally
 

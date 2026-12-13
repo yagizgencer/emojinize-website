@@ -744,14 +744,19 @@ kbd {
 
 /* Home's sample in six languages (carousel.js): the language tabs, then one
    layer per language, stacked in one cell so the card keeps the height of
-   the longest and the page never jumps. Without JavaScript, only English. */
+   the longest and the page never jumps. Without JavaScript, only English.
+   The bar sits over the sample (z-index), so the note the dots open covers
+   the text and its emojis rather than slipping under them. */
 .lc-bar {
   container-type: inline-size;
+  position: relative;
+  z-index: 3;
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
+/* The pill: the tabs' own list, then the dots (not a tab). */
 .lc-tabs {
   flex: 1;
   min-width: 0;
@@ -760,6 +765,13 @@ kbd {
   padding: 3px;
   border-radius: var(--r-btn);
   background: var(--sunken);
+}
+
+.lc-list {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: 2px;
 }
 
 .lc-tabs button {
@@ -777,14 +789,30 @@ kbd {
   cursor: pointer;
 }
 
-.lc-tabs button:hover {
-  color: var(--fg);
+/* Only under a mouse: on a touch screen a tap would leave the hover colour
+   behind, and the dots would look lit up. */
+@media (hover: hover) {
+  .lc-tabs button:hover {
+    color: var(--fg);
+  }
 }
 
 .lc-tabs button[aria-selected="true"] {
   background: var(--seg-on);
   color: var(--fg);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.14);
+}
+
+/* The dots: the pill's last cell, muted like the tabs, open or closed. On
+   two rows (below) they stretch to the pill's height, a column at its right. */
+.lc-tabs .lc-more {
+  flex: none;
+  padding-inline: 12px;
+}
+
+.lc-more svg {
+  display: inline-block;
+  vertical-align: middle;
 }
 
 /* The active tab fills like a timer while the languages rotate. */
@@ -811,16 +839,65 @@ kbd {
 }
 
 /* Where the six don't fit on one row (phones, and the hero's narrow column
-   from 760 to 1,100px): two rows of three. */
+   from 760 to about 1,180px): two rows of three, and the dots beside them. */
 @container (max-width: 480px) {
   .lc-tabs {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
     border-radius: 16px;
   }
 
-  .lc-tabs button {
+  .lc-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .lc-list button {
     padding-inline: 4px;
+  }
+}
+
+/* The note the dots open, under the bar and over the sample: under the dots
+   on one row. */
+.lc-note {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 40px;
+  width: min(292px, calc(100% - 40px));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px 14px 13px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-field);
+  background: var(--bg);
+  box-shadow: var(--shadow);
+  font-size: 13.5px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.lc-note p {
+  margin: 0;
+}
+
+.lc-note a {
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--tint-edge);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+/* On two rows the note spans the whole bar, tabs to pause, so it keeps to
+   two lines: its first line ("Don't see your language? Emojinize") needs
+   222px at 13.5px, and the narrowest bar (a 320px phone) leaves 224px inside
+   12px padding. It must come after the rule above, and names the bar to
+   outweigh it. */
+@container (max-width: 480px) {
+  .lc-bar .lc-note {
+    right: 0;
+    width: 100%;
+    padding-inline: 12px;
   }
 }
 
@@ -2455,6 +2532,10 @@ html[data-emojinize-tour="host"] #step kbd {
   .lc-tabs button {
     padding-block: 8px;
     font-size: 13.5px;
+  }
+
+  .lc-note {
+    font-size: 14px;
   }
 
   .demo-body p.an,

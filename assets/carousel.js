@@ -16,6 +16,10 @@
  *   - It starts once the card is on screen, and waits while the card is off
  *     screen or the page is hidden. With reduced motion it starts paused and
  *     emojis show at once.
+ *   - The dots after the tabs (not a tab) open a note: any language works,
+ *     with a link to Write in a new tab. Closed until pressed; it closes on a
+ *     second press, a click anywhere else, Escape, or once its link is
+ *     followed. The rotation goes on meanwhile.
  */
 (() => {
   "use strict";
@@ -136,6 +140,28 @@
     schedule();
   });
   pauseButton.setAttribute("aria-label", held ? "Play" : "Pause");
+
+  const more = card.querySelector(".lc-more");
+  const note = card.querySelector(".lc-note");
+  if (more && note) {
+    const openNote = (yes) => {
+      note.hidden = !yes;
+      more.setAttribute("aria-expanded", String(yes));
+    };
+    openNote(false);
+    more.addEventListener("click", () => openNote(note.hidden));
+    // Write opens in a new tab (target="_blank"); this page's note closes.
+    note.querySelector("a")?.addEventListener("click", () => openNote(false));
+    document.addEventListener("click", (event) => {
+      if (note.hidden || note.contains(event.target) || more.contains(event.target)) return;
+      openNote(false);
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape" || note.hidden) return;
+      openNote(false);
+      more.focus();
+    });
+  }
 
   const setPer = () => card.style.setProperty("--lc-per", `${per()}ms`);
   setPer();
