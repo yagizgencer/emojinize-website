@@ -17,7 +17,7 @@
  *     screen or the page is hidden. With reduced motion it starts paused and
  *     emojis show at once.
  *   - The dots after the tabs (not a tab) open a note: any language works,
- *     with a link to Write in a new tab. Closed until pressed; it closes on a
+ *     with a link to Write. Closed until pressed; it closes on a
  *     second press, a click anywhere else, Escape, or once its link is
  *     followed. The rotation goes on meanwhile.
  */
@@ -150,7 +150,8 @@
     };
     openNote(false);
     more.addEventListener("click", () => openNote(note.hidden));
-    // Write opens in a new tab (target="_blank"); this page's note closes.
+    // Following the link closes the note, so Back finds Home without it (a
+    // page kept in the browser's back cache comes back as it was left).
     note.querySelector("a")?.addEventListener("click", () => openNote(false));
     document.addEventListener("click", (event) => {
       if (note.hidden || note.contains(event.target) || more.contains(event.target)) return;

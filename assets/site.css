@@ -880,19 +880,11 @@ kbd {
   margin: 0;
 }
 
-.lc-note a {
-  font-weight: 600;
-  text-decoration: underline;
-  text-decoration-color: var(--tint-edge);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 3px;
-}
-
 /* On two rows the note spans the whole bar, tabs to pause, so it keeps to
    two lines: its first line ("Don't see your language? Emojinize") needs
    222px at 13.5px, and the narrowest bar (a 320px phone) leaves 224px inside
-   12px padding. It must come after the rule above, and names the bar to
-   outweigh it. */
+   12px padding. It must come after .lc-note, and names the bar to outweigh
+   it. */
 @container (max-width: 480px) {
   .lc-bar .lc-note {
     right: 0;
@@ -1001,7 +993,7 @@ html:not(.js) .lc-layer:not(:first-child) {
 /* ---------- Home: Watch the trailer, and the trailer in the sample's place ----------
    (assets/trailer.js; chosen 2026-12-13). Add to Chrome in a finished amber
    with a tighter plus (Emojinize is installed in its place for those who have
-   it), Watch the trailer beside it, Try it on your own text under them, the
+   it), then Watch the trailer and Try it out, two quiet pills alike, the
    small print on phones and tablets only. The trailer plays
    in the sample's place, in a frame of its own; on wide screens the frame is
    20px wider than the card on each side, and the left side is a touch bigger
@@ -1076,8 +1068,10 @@ html:not(.js) .lc-layer:not(:first-child) {
   }
 }
 
-/* Watch the trailer: as tall as Add to Chrome, a round play icon at its edge. */
-.cta .sbtn.watch {
+/* Watch the trailer and Try it out (to Write): as tall as Add to Chrome,
+   each with a round icon at its edge, a play button and a pencil. */
+.cta .sbtn.watch,
+.cta .sbtn.try-out {
   gap: 10px;
   padding-left: 8px;
   padding-right: 22px;
@@ -1087,7 +1081,8 @@ html:not(.js) .lc-layer:not(:first-child) {
   transition: transform 0.15s ease, border-color 0.15s ease;
 }
 
-.cta .sbtn.watch:hover:not(:disabled) {
+.cta .sbtn.watch:hover:not(:disabled),
+.cta .sbtn.try-out:hover {
   transform: translateY(-1px);
   border-color: var(--edge);
 }
@@ -1096,7 +1091,8 @@ html:not(.js) .sbtn.watch {
   display: none;
 }
 
-.watch-ic {
+.watch-ic,
+.try-out-ic {
   display: grid;
   place-items: center;
   width: 34px;
@@ -1112,23 +1108,91 @@ html:not(.js) .sbtn.watch {
   margin-left: 2px;
 }
 
-/* Try it on your own text, on its own line under the buttons. */
-.try-line {
-  margin: 0;
+.try-out-ic svg {
+  width: 17px;
+  height: 17px;
 }
 
-.try-line a {
+/* Where the three don't fit on one line (site.js measures them, data-fit):
+   the first on a line of its own and the two quiet ones side by side under
+   it ("pair"); one column only where even the pair doesn't fit ("stack").
+   The quiet two are a little smaller in a narrow column, so the pair holds
+   down to a 360px phone. */
+.pg-home .act {
+  container: act / inline-size;
+}
+
+.cta[data-fit="pair"],
+.cta[data-fit="stack"] {
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  justify-content: start;
+  justify-items: start;
+}
+
+.cta[data-fit="stack"] {
+  grid-template-columns: max-content;
+}
+
+.cta[data-fit="pair"] > .sbtn.primary,
+.cta[data-fit="pair"] > .inst-big {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
+@container act (max-width: 399px) {
+  .cta .sbtn.watch,
+  .cta .sbtn.try-out {
+    gap: 8px;
+    padding-right: 18px;
+    font-size: 15px;
+  }
+
+  .watch-ic,
+  .try-out-ic {
+    width: 30px;
+    height: 30px;
+  }
+}
+
+/* The link in the note the dots open ("Try it on your own text"): a soft
+   button across the note, a line-drawn pencil and the words, the arrow at
+   its far end. It darkens and the arrow nudges on hover. */
+a.pen {
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  gap: 7px;
+  height: 38px;
+  margin-top: 4px;
+  padding: 0 12px;
+  border-radius: 10px;
+  background: var(--sunken);
   color: var(--fg);
   font-weight: 600;
-  font-size: 15px;
-  text-decoration: underline;
-  text-decoration-color: var(--tint-edge);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 4px;
+  text-decoration: none;
+  transition: background-color 0.15s ease;
 }
 
-.try-line a:hover {
-  text-decoration-color: var(--fg);
+a.pen:hover {
+  background: color-mix(in srgb, var(--sunken), var(--fg) 8%);
+}
+
+.pen-ic {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--muted);
+}
+
+.pen-arrow {
+  flex: none;
+  margin-left: auto;
+  transition: transform 0.15s ease;
+}
+
+a.pen:hover .pen-arrow {
+  transform: translateX(3px);
 }
 
 /* The small print: on phones and tablets only, where Add to Chrome can't
@@ -1588,7 +1652,8 @@ html:not(.js) .sbtn.watch {
 
   .big-backdrop,
   .big-x,
-  .tbar {
+  .tbar,
+  .pen-arrow {
     transition: none;
   }
 }

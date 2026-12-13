@@ -49,14 +49,16 @@
 
         <!-- One row for everyone: only its first button changes, Add to Chrome
              for new visitors and Emojinize is installed for those who have it
-             (data-when, site.js). -->
+             (data-when, site.js). Where the three don't fit on one line, the
+             first gets a line of its own and the other two stay side by side
+             (data-rows, site.js). -->
         <div class="act" data-emojinize="ui">
-          <div class="cta">
+          <div class="cta" data-rows>
             <a class="sbtn primary lg" href="https://chromewebstore.google.com/detail/cbofieekacidabdkojipfaokcahhbplm" data-store="home" data-when="new"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>Add to Chrome</a>
             <span class="inst-big" data-when="installed" hidden><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>Emojinize is installed</span>
             <button type="button" class="sbtn lg watch" id="watch" aria-controls="trailer"><span class="watch-ic" aria-hidden="true"><svg viewBox="0 0 12 12" fill="currentColor"><path d="M3.2 1.6v8.8a.7.7 0 0 0 1.05.6l7-4.4a.7.7 0 0 0 0-1.2l-7-4.4a.7.7 0 0 0-1.05.6z"/></svg></span>Watch the trailer</button>
+            <a class="sbtn lg try-out" href="/write/" aria-label="Try it out on your own text"><span class="try-out-ic" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 3.5l3 3L7 16H4v-3z"/><path d="M11.5 5.5l3 3"/></svg></span>Try it out</a>
           </div>
-          <p class="try-line"><a href="/write/">Try it on your own text →</a></p>
           <p class="cap touch-only">For Chrome on a computer. No account needed.</p>
         </div>
       </div>
@@ -78,7 +80,7 @@
                 <button type="button" class="lc-more" aria-label="More languages" title="More languages" aria-expanded="false" aria-controls="lc-note"><svg width="16" height="4" viewBox="0 0 16 4" fill="currentColor" aria-hidden="true"><circle cx="2" cy="2" r="1.5"/><circle cx="8" cy="2" r="1.5"/><circle cx="14" cy="2" r="1.5"/></svg></button>
                 <div class="lc-note" id="lc-note" hidden>
                   <p>Don't see your language? Emojinize works the same in any language.</p>
-                  <a href="/write/" target="_blank" rel="noopener">Try it on your own text →</a>
+                  <a class="pen" href="/write/"><svg class="pen-ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 3.5l3 3L7 16H4v-3z"/><path d="M11.5 5.5l3 3"/></svg><span class="pen-words">Try it on your own text</span><span class="pen-arrow" aria-hidden="true">→</span></a>
                 </div>
               </div>
               <button type="button" class="lc-pause" aria-label="Pause"><svg class="lc-i-pause" width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><rect x="2.5" y="2" width="2.4" height="8" rx="0.8"/><rect x="7.1" y="2" width="2.4" height="8" rx="0.8"/></svg><svg class="lc-i-play" width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M3.5 2.2v7.6a.6.6 0 0 0 .9.5l6-3.8a.6.6 0 0 0 0-1L4.4 1.7a.6.6 0 0 0-.9.5z"/></svg></button>

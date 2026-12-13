@@ -11,6 +11,9 @@
  *     <html data-emojinize-extension="<version>"> on emojinize.com; elements
  *     with data-when="installed" or data-when="new" show for one or the other.
  *     ?preview=installed shows the installed version without the extension.
+ *   - A row of buttons marked data-rows (Home's) is measured: one line where
+ *     they all fit; else the first on a line of its own and the rest side by
+ *     side under it; else one column (data-fit, site.css).
  */
 (() => {
   "use strict";
@@ -484,6 +487,31 @@
     });
   }
 
+  /**
+   * data-rows: "row" where every button shown fits on one line, "pair" where
+   * all but the first do, else "stack". Measured rather than set by
+   * breakpoints, so the words fit in whatever font the system draws them
+   * with; re-measured when the column or a button changes size (a button
+   * swapped for another by data-when). Without the script the row wraps.
+   */
+  function fitRows() {
+    document.querySelectorAll("[data-rows]").forEach((row) => {
+      const box = row.parentElement;
+      const fit = () => {
+        const items = [...row.children].filter((x) => getComputedStyle(x).display !== "none");
+        const widths = items.map((x) => x.getBoundingClientRect().width);
+        const gap = parseFloat(getComputedStyle(row).columnGap) || 0;
+        const span = (list) => list.reduce((a, b) => a + b, 0) + gap * Math.max(0, list.length - 1);
+        const room = box.getBoundingClientRect().width + 0.5;
+        const next = span(widths) <= room ? "row" : span(widths.slice(1)) <= room ? "pair" : "stack";
+        if (row.dataset.fit !== next) row.dataset.fit = next;
+      };
+      const watch = new ResizeObserver(fit);
+      watch.observe(box);
+      for (const item of row.children) watch.observe(item);
+    });
+  }
+
   // The switch and Toggle mode's words, for samples drawn now or later.
   document.addEventListener("click", (event) => {
     const set = event.target.closest("[data-mode-set]");
@@ -536,6 +564,7 @@
   function start() {
     storeLinks();
     applyInstalled();
+    fitRows();
     showCurrentLink();
     render(document);
     land(document.body);

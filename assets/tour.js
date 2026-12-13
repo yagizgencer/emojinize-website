@@ -79,7 +79,7 @@
 
   /** Add to Chrome. It opens beside the tour, so the tour is still here to become the real one. */
   const storeButton = (size = "") =>
-    `<a class="sbtn primary ${size}" href="${esc(E.storeUrl("tour"))}" data-store="tour" target="_blank" rel="noopener">${ICON.plus}Add to Chrome</a>`;
+    `<a class="sbtn primary ${size}" href="${esc(E.storeUrl("tour"))}" data-store="tour" target="_blank" rel="noopener">${ICON.plus}Add to Chrome<span class="sr-only">(opens in a new tab)</span></a>`;
 
   /**
    * A phone or a tablet, where no Chrome extension can be added: Chrome on
@@ -233,7 +233,7 @@
       build(c) {
         const extension = ON_PHONE
           ? "extension"
-          : `<a href="${esc(E.storeUrl("tour"))}" data-store="tour" target="_blank" rel="noopener">extension</a>`;
+          : `<a href="${esc(E.storeUrl("tour"))}" data-store="tour" target="_blank" rel="noopener">extension<span class="sr-only">(opens in a new tab)</span></a>`;
         c.insertAdjacentHTML(
           "beforeend",
           `<ol class="howlist"><li>Click the extensions button ${ico(ICON.puzzle, "extensions button")} at the top right of Chrome.</li>` +

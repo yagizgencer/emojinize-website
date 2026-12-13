@@ -22,8 +22,16 @@ rotates its story through six languages (`assets/carousel.js`), one
 the extension asks (`/v1/mark`, then `/v1/emoji`; Gemma 4 E4B decoder). The
 note at the top of `samples.js` says how the texts were chosen. Dots after
 the six tabs open a note ("Don't see your language? Emojinize works the same
-in any language.") with a link that opens Write in a new tab, so nobody takes
+in any language.") with "Try it on your own text" under it (`a.pen` in
+site.css, a soft button across the note), which opens Write, so nobody takes
 the six for the full list.
+
+Home's buttons are one row: Add to Chrome (or "Emojinize is installed"),
+Watch the trailer, and Try it out, which opens Write. The last two are quiet
+pills alike, each with a round icon at its edge (a play button, a pencil).
+`site.js` measures the row (`data-rows`): one line where all three fit, else
+the first on a line of its own and the other two side by side under it, else
+one column.
 
 Home's trailer is `assets/trailer.mp4`, the 52-second film (1920x1080, 60 fps,
 H.264 and AAC, 11 MB, its index at the front so it streams), hosted here
@@ -36,6 +44,14 @@ Its control bar is the site's own, laid out like the browser's; its full
 screen grows the trailer over the page and shrinks it back (the button, the x
 in the window's corner, Escape, or a click beside it). The x on the frame goes
 back to the sample. Nothing about the trailer is counted.
+
+Links open in the same tab, to the site's own pages and away from it (the
+Chrome Web Store, the feedback form), as most sites do; Back comes back. The
+one exception is the tour, which doesn't remember its step: there, everything
+that leaves it (Add to Chrome, the header's Chrome Store, the store link in
+the pin step, Try it now, the extension's privacy link) opens beside it, says
+so to screen readers ("opens in a new tab"), and the store links let the
+extension turn that tab into the real tour once it is installed.
 
 ## Preview locally
 
@@ -88,7 +104,7 @@ content script at `document_start` on emojinize.com, are the whole hand-off:
 - `data-emojinize-extension="<version>"`: the extension is installed. Pages
   then show what is marked `data-when="installed"` and hide `data-when="new"`
   (Home's Add to Chrome becomes "Emojinize is installed"; Watch the trailer,
-  Try it on your own text and the rest of Home stay as they are).
+  Try it out and the rest of Home stay as they are).
 - `data-emojinize-writer="host"`: the extension runs the writer (its
   `write.js`). `assets/write.js` then leaves the box alone, and the extension
   drives `#writer` (`data-state` edit or result), `#text`, `#go`, `#edit`,
