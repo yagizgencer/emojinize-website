@@ -52,9 +52,10 @@ everything that leaves it (Add to Chrome, the header's Chrome Store, the store
 link in the pin step, Try it now, the extension's privacy link) opens beside
 it, so the tour stays as they left it, says so to screen readers ("opens in a
 new tab"), and the store links let the extension turn that tab into the real
-tour once it is installed. A reload keeps the tour's step (the tab's
-sessionStorage: `emojinize:tour:step` for the preview, `emojinize-tour-step`
-for the extension's tour from 1.1); a new tab starts at the beginning.
+tour once it is installed. A reload keeps the tour as it was: the step,
+what was done on it, and which steps were already counted (the tab's
+sessionStorage: `emojinize:tour` for the preview, `emojinize-tour` for the
+extension's tour from 1.1); a new tab starts at the beginning.
 
 ## Preview locally
 

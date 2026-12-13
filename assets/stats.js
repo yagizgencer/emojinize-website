@@ -15,7 +15,9 @@
  *   writer       the writer used WITHOUT the extension (write.js calls it);
  *                with the extension, the extension's own statistics count it
  *   copy         the writer's result copied, without the extension
- *   tour_step    the site's own tour preview, without the extension
+ *   tour_step    the site's own tour preview, without the extension: each step
+ *                once per tab (tour.js keeps which with the tour's place, so
+ *                a reload counts none again)
  *   uninstall    /feedback/?source=uninstall, the page Chrome opens when the
  *                extension is removed: the weeks it was kept and how much it
  *                was used, which the extension put in the address

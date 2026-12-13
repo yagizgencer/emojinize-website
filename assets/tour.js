@@ -178,13 +178,23 @@
   // What the visitor did, kept while they go back and forth
   // ---------------------------------------------------------------------------
 
-  const state = {
-    auto: true, // the menu's Automatic switch: on, as in a fresh install
-    page: null, // the page step's story: null before its first visit, then "emojis" or "plain"
-    picked: false, // a selection emojinized
-    size: 3, // the emoji size stop, 1 to 5
-    mode: "ontop",
-  };
+  // Every change is kept for a reload of the tab (keep(), under Navigation).
+  const state = new Proxy(
+    {
+      auto: true, // the menu's Automatic switch: on, as in a fresh install
+      page: null, // the page step's story: null before its first visit, then "emojis" or "plain"
+      picked: false, // a selection emojinized
+      size: 3, // the emoji size stop, 1 to 5
+      mode: "ontop",
+    },
+    {
+      set(target, key, value) {
+        target[key] = value;
+        keep();
+        return true;
+      },
+    }
+  );
 
   // Stops 1 to 5 as --glyph-size: the extension's SCALE_LEVELS (defaults.js),
   // scaled so the middle stop is the site's own 1.15.
@@ -630,19 +640,49 @@
   let current = 0;
   let cleanup = null;
 
-  // The step survives a reload of the tab (the tab's sessionStorage; a new
-  // tab starts at the beginning). The extension's tour keeps its own
-  // (emojinize-tour-step), so this preview becoming the real tour on install
-  // starts that at the beginning.
-  const STEP_KEY = "emojinize:tour:step";
-  const savedStep = () => {
+  /**
+   * The tour as the visitor left it survives a reload of the tab: the step,
+   * what they did on the stand-ins (state), and the steps already counted
+   * (a reload counts none again). Kept in the tab's sessionStorage, so a new
+   * tab starts at the beginning. The extension's tour keeps its own
+   * (emojinize-tour), so this preview becoming the real tour on install
+   * starts that at the beginning.
+   */
+  const KEEP_KEY = "emojinize:tour";
+  const seen = new Set();
+  let restoring = false;
+
+  function keep() {
+    if (restoring) return;
     try {
-      const n = Number(sessionStorage.getItem(STEP_KEY));
-      return Number.isInteger(n) && n >= 0 && n < STEPS.length ? n : 0;
+      sessionStorage.setItem(KEEP_KEY, JSON.stringify({ step: current, state: { ...state }, seen: [...seen] }));
     } catch {
-      return 0;
+      /* storage refused: a reload starts over */
     }
-  };
+  }
+
+  /** Takes back what keep() saved; answers the step to open. */
+  function restore() {
+    let kept = null;
+    try {
+      kept = JSON.parse(sessionStorage.getItem(KEEP_KEY) || "null");
+    } catch {
+      kept = null;
+    }
+    if (!kept || typeof kept !== "object") return 0;
+    const ids = new Set(STEPS.map((s) => s.id));
+    if (Array.isArray(kept.seen)) for (const id of kept.seen) if (ids.has(id)) seen.add(id);
+    const s = kept.state || {};
+    restoring = true;
+    if (typeof s.auto === "boolean") state.auto = s.auto;
+    if (s.page === null || s.page === "emojis" || s.page === "plain") state.page = s.page;
+    if (typeof s.picked === "boolean") state.picked = s.picked;
+    if (Number.isInteger(s.size) && s.size >= 1 && s.size <= 5) state.size = s.size;
+    if (s.mode === "ontop" || s.mode === "toggle") state.mode = s.mode;
+    restoring = false;
+    const n = kept.step;
+    return Number.isInteger(n) && n >= 0 && n < STEPS.length ? n : 0;
+  }
 
   function show(index, focus) {
     try {
@@ -652,13 +692,12 @@
     }
     cleanup = null;
     current = Math.max(0, Math.min(STEPS.length - 1, index));
-    try {
-      sessionStorage.setItem(STEP_KEY, String(current));
-    } catch {
-      /* storage refused: a reload starts over */
-    }
     const step = STEPS[current];
-    window.EmojinizeStats?.tourStep(step.id);
+    if (!seen.has(step.id)) {
+      seen.add(step.id);
+      window.EmojinizeStats?.tourStep(step.id);
+    }
+    keep();
     stepEl.innerHTML =
       `<div class="step-c">${deco(step.id)}<h1 class="disp sm" tabindex="-1">${step.title}</h1>` +
       `<p class="lede">${step.body}</p></div>`;
@@ -704,5 +743,5 @@
     else if (event.key === "ArrowLeft" && current > 0) show(current - 1, true);
   });
 
-  show(savedStep(), false);
+  show(restore(), false);
 })();
