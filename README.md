@@ -34,7 +34,7 @@ the first on a line of its own and the other two side by side under it, else
 one column.
 
 Home's trailer is `assets/trailer.mp4`, the 52-second film (1920x1080, 60 fps,
-H.264 and AAC, 11 MB, its index at the front so it streams), hosted here
+H.264 and AAC, 9.4 MB, its index at the front so it streams), hosted here
 rather than on YouTube, which would set cookies. Watch the trailer, beside Add
 to Chrome, plays it in the sample's place (`assets/trailer.js`): the sample
 card and the trailer's frame share one grid cell, the switch is at once with
