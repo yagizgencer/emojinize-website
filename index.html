@@ -47,21 +47,17 @@
         <h1 class="disp"><span class="h-line">Read in any language.</span> <span class="h-line">Understand at&nbsp;a&nbsp;glance.</span></h1>
         <p class="lede">Emojinize brings the text you read to life with emojis. They show you the meaning, whatever language you're reading. Any website, one click.</p>
 
-        <div class="act" data-when="new" data-emojinize="ui">
+        <!-- One row for everyone: only its first button changes, Add to Chrome
+             for new visitors and Emojinize is installed for those who have it
+             (data-when, site.js). -->
+        <div class="act" data-emojinize="ui">
           <div class="cta">
-            <a class="sbtn primary lg" href="https://chromewebstore.google.com/detail/cbofieekacidabdkojipfaokcahhbplm" data-store="home"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>Add to Chrome</a>
+            <a class="sbtn primary lg" href="https://chromewebstore.google.com/detail/cbofieekacidabdkojipfaokcahhbplm" data-store="home" data-when="new"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>Add to Chrome</a>
+            <span class="inst-big" data-when="installed" hidden><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>Emojinize is installed</span>
             <button type="button" class="sbtn lg watch" id="watch" aria-controls="trailer"><span class="watch-ic" aria-hidden="true"><svg viewBox="0 0 12 12" fill="currentColor"><path d="M3.2 1.6v8.8a.7.7 0 0 0 1.05.6l7-4.4a.7.7 0 0 0 0-1.2l-7-4.4a.7.7 0 0 0-1.05.6z"/></svg></span>Watch the trailer</button>
           </div>
           <p class="try-line"><a href="/write/">Try it on your own text →</a></p>
           <p class="cap touch-only">For Chrome on a computer. No account needed.</p>
-        </div>
-
-        <div class="act" data-when="installed" data-emojinize="ui" hidden>
-          <div class="cta">
-            <span class="inst-big"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>Emojinize is installed</span>
-            <a class="sbtn" href="/tour/">Take the tour</a>
-          </div>
-          <p class="cap">Open it from your toolbar, or press <kbd>Alt</kbd> <kbd>Shift</kbd> <kbd>E</kbd>.</p>
         </div>
       </div>
 

@@ -87,7 +87,8 @@ content script at `document_start` on emojinize.com, are the whole hand-off:
 
 - `data-emojinize-extension="<version>"`: the extension is installed. Pages
   then show what is marked `data-when="installed"` and hide `data-when="new"`
-  (Home's Add to Chrome becomes "Emojinize is installed").
+  (Home's Add to Chrome becomes "Emojinize is installed"; Watch the trailer,
+  Try it on your own text and the rest of Home stay as they are).
 - `data-emojinize-writer="host"`: the extension runs the writer (its
   `write.js`). `assets/write.js` then leaves the box alone, and the extension
   drives `#writer` (`data-state` edit or result), `#text`, `#go`, `#edit`,

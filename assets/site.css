@@ -1000,8 +1000,9 @@ html:not(.js) .lc-layer:not(:first-child) {
 
 /* ---------- Home: Watch the trailer, and the trailer in the sample's place ----------
    (assets/trailer.js; chosen 2026-12-13). Add to Chrome in a finished amber
-   with a tighter plus, Watch the trailer beside it, Try it on your own text
-   under them, the small print on phones and tablets only. The trailer plays
+   with a tighter plus (Emojinize is installed in its place for those who have
+   it), Watch the trailer beside it, Try it on your own text under them, the
+   small print on phones and tablets only. The trailer plays
    in the sample's place, in a frame of its own; on wide screens the frame is
    20px wider than the card on each side, and the left side is a touch bigger
    than elsewhere. */
@@ -1059,6 +1060,20 @@ html:not(.js) .lc-layer:not(:first-child) {
     inset 0 1px 0 rgba(255, 255, 255, 0.55),
     0 2px 4px rgba(120, 70, 0, 0.16),
     0 14px 26px -12px rgba(214, 128, 0, 0.8);
+}
+
+/* Emojinize is installed: in Add to Chrome's place for those who have it,
+   the same size, so the row stays the same beside Watch the trailer. */
+.pg-home .cta .inst-big {
+  padding: 0 24px 0 20px;
+  font-size: 16px;
+}
+
+@media (min-width: 1100px) {
+  .pg-home .cta .inst-big {
+    min-height: 54px;
+    font-size: 17px;
+  }
 }
 
 /* Watch the trailer: as tall as Add to Chrome, a round play icon at its edge. */
