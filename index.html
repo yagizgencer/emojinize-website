@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Emojinize: visualize your text in any language</title>
-  <meta name="description" content="Emojinize is a Chrome extension that adds emojis to the words and phrases you read on any website, each matched to its meaning in context. Understand at a glance, even in a language you're still learning.">
+  <title>Emojinize: read in any language, understand at a glance</title>
+  <meta name="description" content="Emojinize is a Chrome extension that brings the text you read to life with emojis. They show you the meaning, whatever language you're reading. Any website, one click.">
   <link rel="canonical" href="https://emojinize.com/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Emojinize">
-  <meta property="og:title" content="Emojinize: visualize your text in any language">
-  <meta property="og:description" content="Emojinize adds emojis to the words and phrases you read, each matched to its meaning in context. Understand at a glance, even in a language you're still learning.">
+  <meta property="og:title" content="Emojinize: read in any language, understand at a glance">
+  <meta property="og:description" content="Emojinize brings the text you read to life with emojis. They show you the meaning, whatever language you're reading.">
   <meta property="og:url" content="https://emojinize.com/">
   <meta property="og:image" content="https://emojinize.com/assets/icons/store128.png">
   <meta name="twitter:card" content="summary">
@@ -25,6 +25,7 @@
   <script src="/assets/site.js" defer></script>
   <script src="/assets/stats.js" defer></script>
   <script src="/assets/carousel.js" defer></script>
+  <script src="/assets/trailer.js" defer></script>
 </head>
 <body>
   <header class="snav" data-emojinize="ui">
@@ -43,15 +44,16 @@
     <section class="hero">
       <div class="copy">
         <div class="deco" aria-hidden="true"><span>🌍</span><span>💬</span><span>💡</span></div>
-        <h1 class="disp">Visualize your text in any language</h1>
-        <p class="lede">Emojinize adds emojis to the words and phrases you read, each matched to its meaning in context. Understand at a&nbsp;glance, even in a&nbsp;language you're still learning. Any website, one click.</p>
+        <h1 class="disp"><span class="h-line">Read in any language.</span> <span class="h-line">Understand at&nbsp;a&nbsp;glance.</span></h1>
+        <p class="lede">Emojinize brings the text you read to life with emojis. They show you the meaning, whatever language you're reading. Any website, one click.</p>
 
         <div class="act" data-when="new" data-emojinize="ui">
           <div class="cta">
             <a class="sbtn primary lg" href="https://chromewebstore.google.com/detail/cbofieekacidabdkojipfaokcahhbplm" data-store="home"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>Add to Chrome</a>
-            <a class="sbtn link" href="/write/">Try it on your own text →</a>
+            <button type="button" class="sbtn lg watch" id="watch" aria-controls="trailer"><span class="watch-ic" aria-hidden="true"><svg viewBox="0 0 12 12" fill="currentColor"><path d="M3.2 1.6v8.8a.7.7 0 0 0 1.05.6l7-4.4a.7.7 0 0 0 0-1.2l-7-4.4a.7.7 0 0 0-1.05.6z"/></svg></span>Watch the trailer</button>
           </div>
-          <p class="cap">For Chrome on a computer, version 131 or newer. No account needed.</p>
+          <p class="try-line"><a href="/write/">Try it on your own text →</a></p>
+          <p class="cap touch-only">For Chrome on a computer. No account needed.</p>
         </div>
 
         <div class="act" data-when="installed" data-emojinize="ui" hidden>
@@ -63,56 +65,85 @@
         </div>
       </div>
 
-      <div class="scard demo lc" data-room data-carousel data-emojinize="ui">
-        <div class="lc-bar">
-          <div class="lc-tabs">
-            <div class="lc-list" role="tablist" aria-label="Language of the sample">
-              <button type="button" role="tab" id="lc-tab-en" aria-controls="lc-en" aria-selected="true" lang="en">English<span class="lc-fill"></span></button>
-              <button type="button" role="tab" id="lc-tab-zh" aria-controls="lc-zh" aria-selected="false" tabindex="-1" lang="zh">中文<span class="lc-fill"></span></button>
-              <button type="button" role="tab" id="lc-tab-es" aria-controls="lc-es" aria-selected="false" tabindex="-1" lang="es">Español<span class="lc-fill"></span></button>
-              <button type="button" role="tab" id="lc-tab-hi" aria-controls="lc-hi" aria-selected="false" tabindex="-1" lang="hi">हिन्दी<span class="lc-fill"></span></button>
-              <button type="button" role="tab" id="lc-tab-ar" aria-controls="lc-ar" aria-selected="false" tabindex="-1" lang="ar">العربية<span class="lc-fill"></span></button>
-              <button type="button" role="tab" id="lc-tab-tr" aria-controls="lc-tr" aria-selected="false" tabindex="-1" lang="tr">Türkçe<span class="lc-fill"></span></button>
+      <!-- The sample, and the trailer in its place (assets/trailer.js). -->
+      <div class="slot" id="slot">
+        <div class="flip">
+          <div class="scard demo lc" data-room data-carousel data-emojinize="ui">
+            <div class="lc-bar">
+              <div class="lc-tabs">
+                <div class="lc-list" role="tablist" aria-label="Language of the sample">
+                  <button type="button" role="tab" id="lc-tab-en" aria-controls="lc-en" aria-selected="true" lang="en">English<span class="lc-fill"></span></button>
+                  <button type="button" role="tab" id="lc-tab-zh" aria-controls="lc-zh" aria-selected="false" tabindex="-1" lang="zh">中文<span class="lc-fill"></span></button>
+                  <button type="button" role="tab" id="lc-tab-es" aria-controls="lc-es" aria-selected="false" tabindex="-1" lang="es">Español<span class="lc-fill"></span></button>
+                  <button type="button" role="tab" id="lc-tab-hi" aria-controls="lc-hi" aria-selected="false" tabindex="-1" lang="hi">हिन्दी<span class="lc-fill"></span></button>
+                  <button type="button" role="tab" id="lc-tab-ar" aria-controls="lc-ar" aria-selected="false" tabindex="-1" lang="ar">العربية<span class="lc-fill"></span></button>
+                  <button type="button" role="tab" id="lc-tab-tr" aria-controls="lc-tr" aria-selected="false" tabindex="-1" lang="tr">Türkçe<span class="lc-fill"></span></button>
+                </div>
+                <button type="button" class="lc-more" aria-label="More languages" title="More languages" aria-expanded="false" aria-controls="lc-note"><svg width="16" height="4" viewBox="0 0 16 4" fill="currentColor" aria-hidden="true"><circle cx="2" cy="2" r="1.5"/><circle cx="8" cy="2" r="1.5"/><circle cx="14" cy="2" r="1.5"/></svg></button>
+                <div class="lc-note" id="lc-note" hidden>
+                  <p>Don't see your language? Emojinize works the same in any language.</p>
+                  <a href="/write/" target="_blank" rel="noopener">Try it on your own text →</a>
+                </div>
+              </div>
+              <button type="button" class="lc-pause" aria-label="Pause"><svg class="lc-i-pause" width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><rect x="2.5" y="2" width="2.4" height="8" rx="0.8"/><rect x="7.1" y="2" width="2.4" height="8" rx="0.8"/></svg><svg class="lc-i-play" width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M3.5 2.2v7.6a.6.6 0 0 0 .9.5l6-3.8a.6.6 0 0 0 0-1L4.4 1.7a.6.6 0 0 0-.9.5z"/></svg></button>
             </div>
-            <button type="button" class="lc-more" aria-label="More languages" title="More languages" aria-expanded="false" aria-controls="lc-note"><svg width="16" height="4" viewBox="0 0 16 4" fill="currentColor" aria-hidden="true"><circle cx="2" cy="2" r="1.5"/><circle cx="8" cy="2" r="1.5"/><circle cx="14" cy="2" r="1.5"/></svg></button>
-            <div class="lc-note" id="lc-note" hidden>
-              <p>Don't see your language? Emojinize works the same in any language.</p>
-              <a href="/write/" target="_blank" rel="noopener">Try it on your own text →</a>
+            <div class="lc-stage">
+              <div class="lc-layer lc-cur" id="lc-en" role="tabpanel" aria-labelledby="lc-tab-en" lang="en" data-story="lake">
+                <h2 class="an story-t" data-mode="ontop" data-render="title">A weekend by the lake</h2>
+                <div class="demo-body">
+                  <p class="an" data-mode="ontop" data-render="p1">We hit the road at dawn and went fishing on the lake. Then it started pouring, and we got soaked.</p>
+                  <p class="an" data-mode="ontop" data-render="p2">At camp, we warmed up by the fire and laughed a lot. Then we snuggled into our sleeping bags and fell asleep.</p>
+                </div>
+              </div>
+              <div class="lc-layer" id="lc-zh" role="tabpanel" aria-labelledby="lc-tab-zh" lang="zh" data-story="lake-zh">
+                <h2 class="an story-t" data-mode="ontop" data-render="title"></h2>
+                <div class="demo-body"><p class="an" data-mode="ontop" data-render="p1"></p><p class="an" data-mode="ontop" data-render="p2"></p></div>
+              </div>
+              <div class="lc-layer" id="lc-es" role="tabpanel" aria-labelledby="lc-tab-es" lang="es" data-story="lake-es">
+                <h2 class="an story-t" data-mode="ontop" data-render="title"></h2>
+                <div class="demo-body"><p class="an" data-mode="ontop" data-render="p1"></p><p class="an" data-mode="ontop" data-render="p2"></p></div>
+              </div>
+              <div class="lc-layer" id="lc-hi" role="tabpanel" aria-labelledby="lc-tab-hi" lang="hi" data-story="lake-hi">
+                <h2 class="an story-t" data-mode="ontop" data-render="title"></h2>
+                <div class="demo-body"><p class="an" data-mode="ontop" data-render="p1"></p><p class="an" data-mode="ontop" data-render="p2"></p></div>
+              </div>
+              <div class="lc-layer" id="lc-ar" role="tabpanel" aria-labelledby="lc-tab-ar" lang="ar" dir="rtl" data-story="lake-ar">
+                <h2 class="an story-t" data-mode="ontop" data-render="title"></h2>
+                <div class="demo-body"><p class="an" data-mode="ontop" data-render="p1"></p><p class="an" data-mode="ontop" data-render="p2"></p></div>
+              </div>
+              <div class="lc-layer" id="lc-tr" role="tabpanel" aria-labelledby="lc-tab-tr" lang="tr" data-story="lake-tr">
+                <h2 class="an story-t" data-mode="ontop" data-render="title"></h2>
+                <div class="demo-body"><p class="an" data-mode="ontop" data-render="p1"></p><p class="an" data-mode="ontop" data-render="p2"></p></div>
+              </div>
             </div>
           </div>
-          <button type="button" class="lc-pause" aria-label="Pause"><svg class="lc-i-pause" width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><rect x="2.5" y="2" width="2.4" height="8" rx="0.8"/><rect x="7.1" y="2" width="2.4" height="8" rx="0.8"/></svg><svg class="lc-i-play" width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M3.5 2.2v7.6a.6.6 0 0 0 .9.5l6-3.8a.6.6 0 0 0 0-1L4.4 1.7a.6.6 0 0 0-.9.5z"/></svg></button>
-        </div>
-        <div class="lc-stage">
-          <div class="lc-layer lc-cur" id="lc-en" role="tabpanel" aria-labelledby="lc-tab-en" lang="en" data-story="lake">
-            <h2 class="an story-t" data-mode="ontop" data-render="title">A weekend by the lake</h2>
-            <div class="demo-body">
-              <p class="an" data-mode="ontop" data-render="p1">We hit the road at dawn and went fishing on the lake. Then it started pouring, and we got soaked.</p>
-              <p class="an" data-mode="ontop" data-render="p2">At camp, we warmed up by the fire and laughed a lot. Then we snuggled into our sleeping bags and fell asleep.</p>
+          <figure class="film" id="trailer" data-emojinize="ui" inert>
+            <div class="film-frame">
+              <video class="film-v" src="/assets/trailer.mp4" poster="/assets/trailer-poster.jpg" preload="none" playsinline aria-label="The Emojinize trailer, 52 seconds, with music"></video>
+              <button type="button" class="film-play" aria-label="Play the trailer with sound"><span class="film-play-ic"><svg viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M3.2 1.6v8.8a.7.7 0 0 0 1.05.6l7-4.4a.7.7 0 0 0 0-1.2l-7-4.4a.7.7 0 0 0-1.05.6z"/></svg></span></button>
+              <div class="tbar">
+                <div class="tbar-track" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuemax="52" aria-valuenow="0" aria-valuetext="0:00"><div class="tbar-rail"><div class="tbar-fill"></div></div></div>
+                <div class="tbar-row">
+                  <button type="button" class="tbar-b tbar-pp" aria-label="Pause"><svg class="i-pause" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="3.6" height="14" rx="1"/><rect x="13.9" y="5" width="3.6" height="14" rx="1"/></svg><svg class="i-play" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg></button>
+                  <span class="tbar-time">0:00 / 0:52</span>
+                  <span class="tbar-sp"></span>
+                  <button type="button" class="tbar-b tbar-mute" aria-label="Mute"><svg class="i-vol" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z" fill="currentColor" stroke="none"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg><svg class="i-mute" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z" fill="currentColor" stroke="none"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+                  <button type="button" class="tbar-b tbar-full" aria-label="Full screen"><svg class="i-grow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><svg class="i-shrink" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button>
+                </div>
+              </div>
             </div>
-          </div>
-          <div class="lc-layer" id="lc-zh" role="tabpanel" aria-labelledby="lc-tab-zh" lang="zh" data-story="lake-zh">
-            <h2 class="an story-t" data-mode="ontop" data-render="title"></h2>
-            <div class="demo-body"><p class="an" data-mode="ontop" data-render="p1"></p><p class="an" data-mode="ontop" data-render="p2"></p></div>
-          </div>
-          <div class="lc-layer" id="lc-es" role="tabpanel" aria-labelledby="lc-tab-es" lang="es" data-story="lake-es">
-            <h2 class="an story-t" data-mode="ontop" data-render="title"></h2>
-            <div class="demo-body"><p class="an" data-mode="ontop" data-render="p1"></p><p class="an" data-mode="ontop" data-render="p2"></p></div>
-          </div>
-          <div class="lc-layer" id="lc-hi" role="tabpanel" aria-labelledby="lc-tab-hi" lang="hi" data-story="lake-hi">
-            <h2 class="an story-t" data-mode="ontop" data-render="title"></h2>
-            <div class="demo-body"><p class="an" data-mode="ontop" data-render="p1"></p><p class="an" data-mode="ontop" data-render="p2"></p></div>
-          </div>
-          <div class="lc-layer" id="lc-ar" role="tabpanel" aria-labelledby="lc-tab-ar" lang="ar" dir="rtl" data-story="lake-ar">
-            <h2 class="an story-t" data-mode="ontop" data-render="title"></h2>
-            <div class="demo-body"><p class="an" data-mode="ontop" data-render="p1"></p><p class="an" data-mode="ontop" data-render="p2"></p></div>
-          </div>
-          <div class="lc-layer" id="lc-tr" role="tabpanel" aria-labelledby="lc-tab-tr" lang="tr" data-story="lake-tr">
-            <h2 class="an story-t" data-mode="ontop" data-render="title"></h2>
-            <div class="demo-body"><p class="an" data-mode="ontop" data-render="p1"></p><p class="an" data-mode="ontop" data-render="p2"></p></div>
-          </div>
+            <button type="button" class="film-x" aria-label="Back to the sample" title="Back to the sample"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button>
+          </figure>
         </div>
       </div>
     </section>
   </main>
+
+  <!-- The trailer at full screen, grown over the page (assets/trailer.js). -->
+  <div class="big" id="big" role="dialog" aria-modal="true" aria-label="The Emojinize trailer" data-emojinize="ui" hidden>
+    <div class="big-backdrop"></div>
+    <div class="big-box"></div>
+    <button type="button" class="big-x" aria-label="Exit full screen" title="Close"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button>
+  </div>
 </body>
 </html>

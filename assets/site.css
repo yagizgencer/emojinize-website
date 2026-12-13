@@ -998,6 +998,586 @@ html:not(.js) .lc-layer:not(:first-child) {
   letter-spacing: var(--dls);
 }
 
+/* ---------- Home: Watch the trailer, and the trailer in the sample's place ----------
+   (assets/trailer.js; chosen 2026-12-13). Add to Chrome in a finished amber
+   with a tighter plus, Watch the trailer beside it, Try it on your own text
+   under them, the small print on phones and tablets only. The trailer plays
+   in the sample's place, in a frame of its own; on wide screens the frame is
+   20px wider than the card on each side, and the left side is a touch bigger
+   than elsewhere. */
+
+:root {
+  --film-ground: #fdf9ed;
+  --film-btn: rgba(24, 24, 27, 0.72);
+  --film-btn-hover: rgba(24, 24, 27, 0.9);
+  --bezel: rgba(240, 240, 244, 0.72);
+  --bezel-edge: rgba(24, 24, 40, 0.09);
+  --bezel-shadow: 0 50px 100px -40px rgba(40, 40, 80, 0.32), 0 16px 36px -18px rgba(40, 40, 80, 0.16);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bezel: rgba(255, 255, 255, 0.06);
+    --bezel-edge: rgba(255, 255, 255, 0.1);
+    --bezel-shadow: 0 50px 100px -40px rgba(0, 0, 0, 0.8), 0 16px 36px -18px rgba(0, 0, 0, 0.5);
+  }
+}
+
+/* The headline: one sentence a line. On tablets the size follows the
+   column, so each sentence still fits on its line. */
+.h-line {
+  display: block;
+}
+
+/* Add to Chrome: today's amber with a soft shade from top to bottom, a light
+   top edge and a warm shadow; it lifts a little under the pointer. The plus
+   sits as close to the edge as the play circle beside it. */
+.pg-home .act .sbtn.primary {
+  gap: 9px;
+  padding-left: 21px;
+  padding-right: 26px;
+  border-color: rgba(176, 106, 0, 0.32);
+  background: linear-gradient(180deg, #ffc548 0%, #ffab18 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 1px 2px rgba(120, 70, 0, 0.16),
+    0 10px 22px -12px rgba(214, 128, 0, 0.75);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.pg-home .act .sbtn.primary svg {
+  width: 17px;
+  height: 17px;
+  stroke-width: 2.2;
+}
+
+.pg-home .act .sbtn.primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, #ffc548 0%, #ffab18 100%);
+  filter: none;
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 2px 4px rgba(120, 70, 0, 0.16),
+    0 14px 26px -12px rgba(214, 128, 0, 0.8);
+}
+
+/* Watch the trailer: as tall as Add to Chrome, a round play icon at its edge. */
+.cta .sbtn.watch {
+  gap: 10px;
+  padding-left: 8px;
+  padding-right: 22px;
+  border-color: var(--border);
+  background: var(--card);
+  box-shadow: 0 1px 2px rgba(30, 30, 50, 0.08), 0 10px 22px -16px rgba(30, 30, 50, 0.4);
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.cta .sbtn.watch:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: var(--edge);
+}
+
+html:not(.js) .sbtn.watch {
+  display: none;
+}
+
+.watch-ic {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--fg);
+  color: var(--bg);
+}
+
+.watch-ic svg {
+  width: 12px;
+  height: 12px;
+  margin-left: 2px;
+}
+
+/* Try it on your own text, on its own line under the buttons. */
+.try-line {
+  margin: 0;
+}
+
+.try-line a {
+  color: var(--fg);
+  font-weight: 600;
+  font-size: 15px;
+  text-decoration: underline;
+  text-decoration-color: var(--tint-edge);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.try-line a:hover {
+  text-decoration-color: var(--fg);
+}
+
+/* The small print: on phones and tablets only, where Add to Chrome can't
+   install anything; one line. */
+.cap.touch-only {
+  display: none;
+  white-space: nowrap;
+  font-size: clamp(11px, 3.4vw, 13px);
+}
+
+@media (max-width: 760px), (hover: none) and (pointer: coarse) {
+  .cap.touch-only {
+    display: block;
+  }
+}
+
+/* The slot: the sample and the trailer in one grid cell, one shown. */
+.slot {
+  position: relative;
+  min-width: 0;
+}
+
+.flip {
+  display: grid;
+}
+
+.flip > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+.flip > .film {
+  align-self: center;
+}
+
+.flip > .film,
+.slot.playing .flip > .lc {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.slot.playing .flip > .film,
+.flip > .lc {
+  visibility: visible;
+  pointer-events: auto;
+}
+
+/* On phones the slot is as tall as what it shows. */
+@media (max-width: 760px) {
+  .slot.playing .flip > .lc {
+    position: absolute;
+    inset: 0 0 auto;
+  }
+
+  .slot:not(.playing) .flip > .film {
+    position: absolute;
+    inset: 0 0 auto;
+  }
+}
+
+/* The switch is at once; what comes in settles from 94% to full size. */
+@keyframes trailer-settle {
+  from {
+    transform: scale(0.94);
+  }
+  to {
+    transform: none;
+  }
+}
+
+.slot.playing .flip > .film,
+.slot.switched:not(.playing) .flip > .lc {
+  animation: trailer-settle 0.45s cubic-bezier(0.33, 1, 0.68, 1);
+}
+
+/* The trailer's frame: rounded inside a thin frosted bezel. The picture keeps
+   its own vanilla ground whatever the theme. */
+.film {
+  position: relative;
+  margin: 0;
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid var(--bezel-edge);
+  border-radius: 28px;
+  background: var(--bezel);
+  box-shadow: var(--bezel-shadow);
+}
+
+.film-frame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--film-ground);
+  box-shadow: 0 0 0 1px rgba(24, 24, 40, 0.05);
+  isolation: isolate;
+}
+
+.film-v {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: var(--film-ground);
+}
+
+.film-frame[data-state="playing"] .film-v {
+  cursor: pointer;
+}
+
+.film-frame.ui-off,
+.film-frame.ui-off .film-v {
+  cursor: none;
+}
+
+/* The still's play button: the whole still is the target. */
+.film-play {
+  position: absolute;
+  inset: 0;
+  display: none;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: rgba(24, 24, 27, 0.04);
+  cursor: pointer;
+}
+
+.film-frame[data-state="idle"] .film-play,
+.film-frame[data-state="ended"] .film-play {
+  display: grid;
+}
+
+.film-play-ic {
+  display: grid;
+  place-items: center;
+  width: clamp(56px, 11%, 80px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #18181b;
+  box-shadow: 0 12px 32px rgba(20, 20, 30, 0.22), 0 0 0 1px rgba(20, 20, 30, 0.06);
+  transition: transform 0.15s ease;
+}
+
+.film-play-ic svg {
+  width: 34%;
+  height: 34%;
+  margin-left: 6%;
+}
+
+.film-play:hover .film-play-ic {
+  transform: scale(1.05);
+}
+
+.film-play:focus-visible {
+  outline: none;
+}
+
+.film-play:focus-visible .film-play-ic {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+/* The control bar (.tbar), laid out like the browser's. */
+.tbar {
+  position: absolute;
+  inset: auto 0 0;
+  display: none;
+  flex-direction: column;
+  gap: 2px;
+  padding: 36px 12px 8px;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.62), rgba(0, 0, 0, 0.28) 55%, rgba(0, 0, 0, 0));
+  color: #ffffff;
+  transition: opacity 0.25s ease;
+}
+
+.film-frame[data-state="playing"] .tbar {
+  display: flex;
+}
+
+.film-frame.ui-off .tbar {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.tbar-track {
+  display: flex;
+  align-items: center;
+  height: 16px;
+  margin: 0 6px;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.tbar-track:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.tbar-rail {
+  position: relative;
+  width: 100%;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.35);
+  transition: height 0.12s ease;
+}
+
+.tbar-track:hover .tbar-rail {
+  height: 6px;
+}
+
+.tbar-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0;
+  border-radius: inherit;
+  background: #ffffff;
+}
+
+.tbar-fill::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: -6px;
+  width: 12px;
+  height: 12px;
+  margin-top: -6px;
+  border-radius: 50%;
+  background: #ffffff;
+  transform: scale(0);
+  transition: transform 0.12s ease;
+}
+
+.tbar-track:hover .tbar-fill::after,
+.tbar-track:focus-visible .tbar-fill::after {
+  transform: scale(1);
+}
+
+.tbar-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.tbar-b {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: #ffffff;
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+
+.tbar-b:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.tbar-b:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: -2px;
+}
+
+.tbar-time {
+  margin-left: 6px;
+  font: 500 13px/1 var(--body);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.tbar-sp {
+  flex: 1;
+}
+
+.tbar .i-play,
+.tbar .i-mute,
+.tbar .i-shrink,
+.film-frame[data-paused="yes"] .tbar .i-pause,
+.film-frame[data-muted="yes"] .tbar .i-vol,
+.film-frame.is-big .tbar .i-grow {
+  display: none;
+}
+
+.film-frame[data-paused="yes"] .tbar .i-play,
+.film-frame[data-muted="yes"] .tbar .i-mute,
+.film-frame.is-big .tbar .i-shrink {
+  display: block;
+}
+
+/* Back to the sample: the frame's corner. */
+.film-x,
+.big-x {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: #ffffff;
+  cursor: pointer;
+  transition: background-color 0.12s ease, opacity 0.3s ease;
+}
+
+.film-x {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  z-index: 2;
+  width: 36px;
+  height: 36px;
+  background: var(--film-btn);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.film-x:hover {
+  background: var(--film-btn-hover);
+}
+
+.film-x:focus-visible,
+.big-x:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Full screen: the trailer grown over a dimmed page, an x in the window's
+   corner. */
+.big {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+
+.big-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(12, 12, 14, 0.86);
+  opacity: 0;
+  transition: opacity 0.36s ease;
+}
+
+.big.open .big-backdrop {
+  opacity: 1;
+}
+
+.big-box {
+  position: relative;
+  width: min(1440px, 100%, calc((100svh - 48px) * 16 / 9));
+}
+
+.big-box .film-frame {
+  border-radius: 14px;
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.5);
+}
+
+.big-x {
+  position: absolute;
+  top: max(16px, env(safe-area-inset-top, 0px));
+  right: max(16px, env(safe-area-inset-right, 0px));
+  z-index: 1;
+  width: 40px;
+  height: 40px;
+  background: rgba(255, 255, 255, 0.16);
+  opacity: 0;
+}
+
+.big.open .big-x {
+  opacity: 1;
+}
+
+.big-x:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+/* Tablets: the two-sentence headline sized to its column. */
+@media (min-width: 761px) and (max-width: 1099px) {
+  .pg-home .hero .disp {
+    font-size: clamp(30px, calc((100vw - 108px) * 0.044), 46px);
+  }
+}
+
+/* Wide screens: the left side a touch bigger, the frame wider than the card. */
+@media (min-width: 1100px) {
+  .pg-home .hero .disp {
+    font-size: 57px;
+  }
+
+  .pg-home .hero .lede {
+    max-width: 52ch;
+    font-size: 19.5px;
+  }
+
+  .pg-home .copy {
+    gap: 22px;
+  }
+
+  .pg-home .act {
+    gap: 14px;
+  }
+
+  .flip > .film {
+    margin-inline: -20px;
+  }
+}
+
+/* Phones. */
+@media (max-width: 760px) {
+  /* Each sentence of the headline on one line, sized to the screen. */
+  .pg-home .hero .disp {
+    font-size: clamp(28px, 8.1vw, 36px);
+  }
+
+  .film {
+    padding: 5px;
+    border-radius: 20px;
+  }
+
+  .film-frame {
+    border-radius: 15px;
+  }
+
+  .film-x {
+    top: 12px;
+    right: 12px;
+    width: 32px;
+    height: 32px;
+  }
+
+  .tbar {
+    padding: 28px 6px 4px;
+  }
+
+  .tbar-b {
+    width: 34px;
+    height: 34px;
+  }
+
+  .big {
+    padding: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slot .flip > * {
+    animation: none !important;
+  }
+
+  .big-backdrop,
+  .big-x,
+  .tbar {
+    transition: none;
+  }
+}
+
 /* ---------- write ---------- */
 
 .wcard {

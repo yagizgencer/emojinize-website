@@ -6,7 +6,7 @@ cookies. Anonymous counts only (`assets/stats.js`, below).
 
 | Page | File | What it is |
 |---|---|---|
-| `/` | `index.html` | Home: the pitch, Add to Chrome, a recorded sample |
+| `/` | `index.html` | Home: the pitch, Add to Chrome, the trailer, a recorded sample |
 | `/write/` | `write/index.html` | Write your own: the extension's writer, on the site |
 | `/tour/` | `tour/index.html` | The welcome tour |
 | `/feedback/` | `feedback/index.html` | The feedback form |
@@ -24,6 +24,18 @@ note at the top of `samples.js` says how the texts were chosen. Dots after
 the six tabs open a note ("Don't see your language? Emojinize works the same
 in any language.") with a link that opens Write in a new tab, so nobody takes
 the six for the full list.
+
+Home's trailer is `assets/trailer.mp4`, the 52-second film (1920x1080, 60 fps,
+H.264 and AAC, 11 MB, its index at the front so it streams), hosted here
+rather than on YouTube, which would set cookies. Watch the trailer, beside Add
+to Chrome, plays it in the sample's place (`assets/trailer.js`): the sample
+card and the trailer's frame share one grid cell, the switch is at once with
+a small settle, and on phones and tablets the page scrolls to it. Until then
+it shows `assets/trailer-poster.jpg` (a frame at 0:11) and downloads nothing.
+Its control bar is the site's own, laid out like the browser's; its full
+screen grows the trailer over the page and shrinks it back (the button, the x
+in the window's corner, Escape, or a click beside it). The x on the frame goes
+back to the sample. Nothing about the trailer is counted.
 
 ## Preview locally
 
